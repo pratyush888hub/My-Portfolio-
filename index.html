@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicroDx — Smart Disease Identifier for Students</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#0A66C2; --blue-light:#1a8cff; --blue-dark:#084d93;
+  --green:#2ECC71; --green-light:#4de887; --green-dark:#25a35a;
+  --bg:#f4f8ff; --bg2:#eaf1fb; --text:#0d1b2e; --text2:#4a6080; --text3:#8ba3c0;
+  --card:#ffffff; --border:#d6e4f7;
+  --shadow:0 4px 24px rgba(10,102,194,.08);
+  --shadow-hover:0 8px 40px rgba(10,102,194,.18);
+  --radius:16px; --radius-sm:10px;
+  --font:'DM Sans',sans-serif; --font-display:'Syne',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(255,255,255,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;height:68px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 20px rgba(10,102,194,.06)}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none}
+.logo-icon{width:42px;height:42px}
+.nav-brand{font-family:var(--font-display);font-size:1.45rem;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px}
+.nav-links{display:flex;align-items:center;gap:.15rem;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text2);font-size:.875rem;font-weight:500;padding:7px 12px;border-radius:8px;transition:all .2s;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--blue);background:var(--bg2)}
+.nav-cta{background:linear-gradient(135deg,var(--blue),var(--blue-light))!important;color:white!important;padding:8px 16px!important;border-radius:8px!important}
+.nav-user-area{display:flex;align-items:center;gap:8px}
+.nav-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.85rem;cursor:pointer;flex-shrink:0}
+.nav-username{font-size:.85rem;font-weight:600;color:var(--text);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-logout{background:none;border:1.5px solid var(--border);border-radius:7px;padding:5px 10px;font-family:var(--font);font-size:.78rem;color:var(--text2);cursor:pointer;transition:all .2s}
+.nav-logout:hover{border-color:#e11d48;color:#e11d48}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .3s}
+.mobile-nav{display:none;position:fixed;top:68px;left:0;right:0;z-index:199;background:white;border-bottom:1px solid var(--border);padding:1rem 2rem;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.mobile-nav.open{display:flex}
+.mobile-nav a{text-decoration:none;color:var(--text);padding:12px;border-radius:8px;font-weight:500;font-size:.95rem;transition:background .2s;cursor:pointer}
+.mobile-nav a:hover{background:var(--bg2);color:var(--blue)}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:68px;min-height:100vh}
+.page.active{display:block}
+
+/* ── LOGIN OVERLAY ── */
+.login-overlay{position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,#0d1b2e 0%,#0a3d6e 50%,#0d2e1f 100%);display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.login-overlay.hidden{display:none}
+.login-card{background:white;border-radius:24px;padding:2.75rem 2.5rem;width:100%;max-width:440px;box-shadow:0 32px 80px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.login-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:linear-gradient(135deg,rgba(10,102,194,.12),rgba(46,204,113,.08));pointer-events:none}
+.login-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:1.75rem}
+.login-tabs{display:flex;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:1.75rem;gap:4px}
+.login-tab{flex:1;padding:10px;border:none;border-radius:9px;font-family:var(--font);font-size:.875rem;font-weight:600;cursor:pointer;background:transparent;color:var(--text2);transition:all .2s}
+.login-tab.active{background:white;color:var(--blue);box-shadow:0 2px 8px rgba(10,102,194,.12)}
+.login-form-group{margin-bottom:1.1rem}
+.login-form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text2);margin-bottom:5px}
+.login-form-group input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-family:var(--font);font-size:.9rem;color:var(--text);outline:none;transition:border-color .2s;background:var(--bg)}
+.login-form-group input:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(10,102,194,.09)}
+.login-submit{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue-light));color:white;border:none;border-radius:11px;padding:13px;font-family:var(--font);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.5rem}
+.login-submit:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(10,102,194,.3)}
+.login-guest{width:100%;background:none;border:1.5px solid var(--border);border-radius:11px;padding:11px;font-family:var(--font);font-size:.88rem;font-weight:600;color:var(--text2);cursor:pointer;transition:all .2s;margin-top:.75rem}
+.login-guest:hover{border-color:var(--blue);color:var(--blue)}
+.login-error{background:rgba(225,29,72,.08);border:1px solid rgba(225,29,72,.3);border-radius:8px;padding:9px 14px;font-size:.82rem;color:#be123c;margin-bottom:1rem;display:none}
+.login-error.show{display:block}
+.login-success{background:rgba(46,204,113,.1);border:1px solid var(--green);border-radius:8px;padding:9px 14px;font-size:.82rem;color:var(--green-dark);margin-bottom:1rem;display:none}
+.login-success.show{display:block}
+.login-divider{display:flex;align-items:center;gap:10px;margin:1rem 0;color:var(--text3);font-size:.8rem}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.pass-hint{font-size:.75rem;color:var(--text3);margin-top:4px}
+
+/* ── HERO ── */
+.hero{min-height:calc(100vh - 68px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem 3rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(10,102,194,.12) 0%,transparent 70%),radial-gradient(ellipse 60% 50% at 80% 110%,rgba(46,204,113,.10) 0%,transparent 70%);position:relative;overflow:hidden}
+.hero-bg-dots{position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(circle,var(--blue) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(10,102,194,.1),rgba(46,204,113,.1));border:1px solid rgba(10,102,194,.2);color:var(--blue);font-size:.8rem;font-weight:600;padding:6px 14px;border-radius:100px;margin-bottom:1.5rem;animation:fadeUp .6s ease both}
+.hero h1{font-family:var(--font-display);font-size:clamp(2.4rem,6vw,4rem);font-weight:800;line-height:1.12;letter-spacing:-1px;margin-bottom:1.25rem;animation:fadeUp .6s .1s ease both}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero-sub{font-size:clamp(1rem,2.5vw,1.15rem);color:var(--text2);max-width:540px;line-height:1.65;margin-bottom:2.5rem;animation:fadeUp .6s .2s ease both}
+.search-box{width:100%;max-width:620px;background:white;border:2px solid var(--border);border-radius:16px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-hover);animation:fadeUp .6s .3s ease both;transition:border-color .2s,box-shadow .2s}
+.search-box:focus-within{border-color:var(--blue);box-shadow:0 8px 40px rgba(10,102,194,.2),0 0 0 4px rgba(10,102,194,.08)}
+.search-box input{flex:1;border:none;outline:none;font-family:var(--font);font-size:.98rem;color:var(--text);background:transparent;padding:6px 0}
+.search-box input::placeholder{color:var(--text3)}
+.search-btn{background:linear-gradient(135deg,var(--blue),var(--blue-light));color:white;border:none;border-radius:10px;padding:12px 24px;font-family:var(--font);font-size:.92rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;white-space:nowrap}
+.search-btn:hover{transform:translateY(-1px);opacity:.92}
+.disclaimer{margin-top:1rem;font-size:.8rem;color:var(--text3);animation:fadeUp .6s .4s ease both;display:flex;align-items:center;gap:5px}
+.disclaimer strong{color:#b45309}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:1.75rem;animation:fadeUp .6s .5s ease both}
+.chip{background:white;border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:.8rem;color:var(--text2);font-weight:500;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--bg2)}
+
+/* ── FEATURES / STATS ── */
+.features{padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.section-label{text-align:center;font-size:.8rem;font-weight:700;letter-spacing:2px;color:var(--blue);text-transform:uppercase;margin-bottom:.75rem}
+.section-title{text-align:center;font-family:var(--font-display);font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;letter-spacing:-.5px;margin-bottom:.75rem}
+.section-sub{text-align:center;color:var(--text2);max-width:520px;margin:0 auto 3rem;line-height:1.65}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem 1.75rem;box-shadow:var(--shadow);transition:all .25s}
+.feat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;font-size:1.3rem}
+.feat-icon.blue{background:rgba(10,102,194,.1)}
+.feat-icon.green{background:rgba(46,204,113,.12)}
+.feat-icon.purple{background:rgba(139,92,246,.1)}
+.feat-title{font-weight:700;font-size:1rem;margin-bottom:.5rem}
+.feat-desc{color:var(--text2);font-size:.88rem;line-height:1.6}
+.stats-bar{background:linear-gradient(135deg,var(--blue-dark),var(--blue));padding:3rem 2rem;text-align:center}
+.stats-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:2rem}
+.stat-val{font-family:var(--font-display);font-size:2.4rem;font-weight:800;color:white}
+.stat-val span{color:var(--green-light)}
+.stat-label{color:rgba(255,255,255,.7);font-size:.85rem;margin-top:4px}
+
+/* ── FINDER ── */
+.finder-header{background:linear-gradient(135deg,var(--blue-dark),var(--blue));padding:3.5rem 2rem 2.5rem;text-align:center;color:white}
+.finder-header h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.5rem);font-weight:800;margin-bottom:.5rem}
+.finder-header p{color:rgba(255,255,255,.75);font-size:.95rem}
+.finder-search-box{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:12px;max-width:600px;margin:2rem auto 0;backdrop-filter:blur(8px);transition:border-color .2s}
+.finder-search-box:focus-within{border-color:var(--green)}
+.finder-search-box input{flex:1;border:none;outline:none;background:transparent;color:white;font-family:var(--font);font-size:.95rem;padding:6px 0}
+.finder-search-box input::placeholder{color:rgba(255,255,255,.5)}
+.finder-btn{background:var(--green);color:white;border:none;border-radius:10px;padding:11px 22px;font-family:var(--font);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.finder-btn:hover{background:var(--green-dark)}
+.finder-body{max-width:1200px;margin:0 auto;padding:2.5rem 2rem}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2rem;align-items:center}
+.filter-label{font-size:.8rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-right:4px}
+.filter-btn{border:1.5px solid var(--border);background:white;border-radius:100px;padding:7px 16px;font-family:var(--font);font-size:.82rem;font-weight:600;cursor:pointer;color:var(--text2);transition:all .2s;display:flex;align-items:center;gap:6px}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+.filter-btn.active{background:var(--blue);border-color:var(--blue);color:white}
+.filter-btn.active.bacteria{background:#0A66C2;border-color:#0A66C2}
+.filter-btn.active.virus{background:#e11d48;border-color:#e11d48}
+.filter-btn.active.fungus{background:#7c3aed;border-color:#7c3aed}
+.filter-btn.active.protozoa{background:#ea580c;border-color:#ea580c}
+.filter-btn.active.helminths{background:#16a34a;border-color:#16a34a}
+.results-info{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px}
+.results-count{font-size:.9rem;color:var(--text2)}
+.results-count strong{color:var(--text)}
+.sort-select{border:1.5px solid var(--border);background:white;border-radius:8px;padding:7px 12px;font-family:var(--font);font-size:.85rem;color:var(--text);outline:none;cursor:pointer}
+.disease-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem}
+.disease-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);transition:all .25s;position:relative;overflow:hidden;cursor:pointer}
+.disease-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:rgba(10,102,194,.3)}
+.disease-card.top-pick{border-color:var(--green);box-shadow:0 0 0 2px rgba(46,204,113,.15),var(--shadow-hover)}
+.top-pick-badge{position:absolute;top:0;right:0;background:linear-gradient(135deg,var(--green),var(--green-dark));color:white;font-size:.7rem;font-weight:700;padding:5px 14px;border-radius:0 var(--radius) 0 12px;letter-spacing:.3px}
+.card-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:1rem}
+.card-type-icon{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.card-type-icon.bacteria{background:rgba(10,102,194,.1)}
+.card-type-icon.virus{background:rgba(225,29,72,.1)}
+.card-type-icon.fungus{background:rgba(124,58,237,.1)}
+.card-type-icon.protozoa{background:rgba(234,88,12,.1)}
+.card-type-icon.helminths{background:rgba(22,163,74,.1)}
+.card-name{font-weight:700;font-size:1.05rem;line-height:1.3}
+.card-organism{font-size:.8rem;color:var(--text3);font-style:italic;margin-top:2px}
+.type-tag{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:100px;margin-bottom:.75rem;letter-spacing:.3px;text-transform:uppercase}
+.type-tag.bacteria{background:rgba(10,102,194,.1);color:var(--blue)}
+.type-tag.virus{background:rgba(225,29,72,.1);color:#e11d48}
+.type-tag.fungus{background:rgba(124,58,237,.1);color:#7c3aed}
+.type-tag.protozoa{background:rgba(234,88,12,.1);color:#ea580c}
+.type-tag.helminths{background:rgba(22,163,74,.1);color:#16a34a}
+.card-desc{font-size:.85rem;color:var(--text2);line-height:1.6}
+.card-symptoms{display:flex;flex-wrap:wrap;gap:5px;margin-top:1rem}
+.sym-tag{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:.75rem;color:var(--text2)}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+.bookmark-btn{background:none;border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--text3);transition:all .2s;display:flex;align-items:center;gap:4px;font-size:.78rem;font-family:var(--font)}
+.bookmark-btn:hover,.bookmark-btn.saved{border-color:var(--blue);color:var(--blue);background:rgba(10,102,194,.06)}
+.match-score{font-size:.78rem;font-weight:600;color:var(--green-dark);background:rgba(46,204,113,.1);padding:4px 10px;border-radius:100px}
+.no-results{text-align:center;padding:4rem 2rem;color:var(--text2)}
+.no-results h3{font-size:1.2rem;margin-bottom:.5rem;color:var(--text)}
+
+/* ── ABOUT ── */
+.about-hero{background:linear-gradient(135deg,var(--blue-dark),var(--blue));padding:5rem 2rem 4rem;text-align:center;color:white}
+.about-hero h2{font-family:var(--font-display);font-size:clamp(2rem,5vw,3rem);font-weight:800;margin-bottom:1rem}
+.about-hero p{color:rgba(255,255,255,.8);max-width:560px;margin:0 auto;line-height:1.7}
+.about-body{max-width:900px;margin:0 auto;padding:4rem 2rem}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:3rem}
+.about-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow)}
+.about-card h3{font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:8px}
+.about-card p{color:var(--text2);line-height:1.7;font-size:.9rem}
+.profile-card{background:linear-gradient(135deg,rgba(10,102,194,.05),rgba(46,204,113,.05));border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;text-align:center;margin-bottom:2rem;box-shadow:var(--shadow)}
+.profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--green));display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.25rem;color:white}
+.profile-name{font-family:var(--font-display);font-size:1.4rem;font-weight:800}
+.profile-role{color:var(--text2);font-size:.9rem;margin-top:4px}
+.profile-bio{color:var(--text2);line-height:1.7;margin-top:1.25rem;font-size:.9rem}
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--blue),var(--green))}
+.timeline-item{position:relative;margin-bottom:2rem}
+.timeline-dot{position:absolute;left:-2rem;top:4px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2px solid white;box-shadow:0 0 0 2px var(--blue)}
+.timeline-title{font-weight:700;margin-bottom:4px}
+.timeline-desc{color:var(--text2);font-size:.88rem;line-height:1.6}
+
+/* ── CONTACT ── */
+.contact-hero{background:linear-gradient(135deg,var(--blue-dark),var(--blue));padding:5rem 2rem 4rem;text-align:center;color:white}
+.contact-hero h2{font-family:var(--font-display);font-size:clamp(2rem,5vw,2.8rem);font-weight:800;margin-bottom:.75rem}
+.contact-hero p{color:rgba(255,255,255,.8)}
+.contact-body{max-width:800px;margin:0 auto;padding:3.5rem 2rem}
+.contact-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;box-shadow:var(--shadow);margin-bottom:2rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{margin-bottom:1.25rem}
+.form-group label{display:block;font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-family:var(--font);font-size:.9rem;color:var(--text);outline:none;transition:border-color .2s;background:var(--bg)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--blue);background:white;box-shadow:0 0 0 3px rgba(10,102,194,.1)}
+.form-group textarea{resize:vertical;min-height:120px}
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue-light));color:white;border:none;border-radius:10px;padding:14px;font-family:var(--font);font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s}
+.submit-btn:hover{opacity:.9;transform:translateY(-1px)}
+.success-msg{background:rgba(46,204,113,.1);border:1px solid var(--green);border-radius:10px;padding:1rem;text-align:center;color:var(--green-dark);font-weight:600;font-size:.9rem;display:none;margin-top:1rem}
+.success-msg.show{display:block}
+.contact-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
+.contact-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.5rem;text-align:center;box-shadow:var(--shadow)}
+.contact-icon{font-size:1.6rem;margin-bottom:.5rem}
+.contact-label{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.contact-val{font-size:.88rem;color:var(--text);font-weight:500;margin-top:4px}
+.contact-val a{color:var(--blue);text-decoration:none}
+.contact-val a:hover{text-decoration:underline}
+
+/* ── BOOKMARKS ── */
+.bookmarks-page-header{text-align:center;padding:3rem 2rem 1.5rem}
+.bookmarks-page-header h2{font-family:var(--font-display);font-size:2rem;font-weight:800}
+.bookmarks-page-header p{color:var(--text2);margin-top:.5rem}
+.bookmarks-body{max-width:1200px;margin:0 auto;padding:0 2rem 3rem}
+.bookmarks-empty{text-align:center;padding:3rem;color:var(--text2)}
+
+/* ── QUIZ ── */
+.quiz-hero{background:linear-gradient(135deg,#0d1b2e,var(--blue-dark));padding:4rem 2rem 3rem;text-align:center;color:white;position:relative;overflow:hidden}
+.quiz-hero::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:radial-gradient(circle,white 1px,transparent 1px);background-size:28px 28px}
+.quiz-hero h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;margin-bottom:.5rem;position:relative}
+.quiz-hero p{color:rgba(255,255,255,.72);font-size:.95rem;position:relative}
+.quiz-body{max-width:800px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.quiz-setup{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow);margin-bottom:2rem}
+.quiz-setup h3{font-family:var(--font-display);font-size:1.15rem;font-weight:800;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+.setup-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.setup-group label{display:block;font-size:.82rem;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.setup-group select{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-family:var(--font);font-size:.9rem;color:var(--text);outline:none;background:var(--bg);transition:border-color .2s}
+.setup-group select:focus{border-color:var(--blue);background:white}
+.start-quiz-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue-light));color:white;border:none;border-radius:12px;padding:14px;font-family:var(--font);font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.start-quiz-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(10,102,194,.3)}
+.leaderboard-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;box-shadow:var(--shadow)}
+.leaderboard-card h3{font-family:var(--font-display);font-size:1.1rem;font-weight:800;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;transition:background .15s;margin-bottom:4px}
+.lb-row:hover{background:var(--bg)}
+.lb-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;flex-shrink:0}
+.lb-rank.gold{background:#fef3c7;color:#d97706}
+.lb-rank.silver{background:#f1f5f9;color:#64748b}
+.lb-rank.bronze{background:#fef0e7;color:#c2410c}
+.lb-rank.other{background:var(--bg2);color:var(--text2);font-size:.75rem}
+.lb-name{flex:1;font-weight:600;font-size:.9rem}
+.lb-meta{font-size:.78rem;color:var(--text3)}
+.lb-score{font-weight:800;color:var(--blue);font-size:.95rem}
+.lb-badge{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(46,204,113,.12);color:var(--green-dark)}
+.lb-empty{text-align:center;color:var(--text3);padding:1.5rem;font-size:.9rem}
+.quiz-active{display:none}
+.quiz-progress-bar{background:var(--bg2);border-radius:100px;height:6px;margin-bottom:1.75rem;overflow:hidden}
+.quiz-progress-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s ease}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;font-size:.82rem;color:var(--text3);font-weight:600}
+.quiz-q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;box-shadow:var(--shadow);margin-bottom:1.25rem}
+.q-type-badge{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:100px;margin-bottom:1rem;background:rgba(10,102,194,.1);color:var(--blue);letter-spacing:.3px;text-transform:uppercase}
+.q-text{font-size:1.05rem;font-weight:700;line-height:1.5;margin-bottom:1.5rem;color:var(--text)}
+.q-options{display:flex;flex-direction:column;gap:10px}
+.q-option{border:2px solid var(--border);border-radius:12px;padding:13px 16px;font-family:var(--font);font-size:.92rem;font-weight:500;cursor:pointer;text-align:left;background:white;color:var(--text);transition:all .18s;display:flex;align-items:center;gap:12px}
+.q-option:hover:not(:disabled){border-color:var(--blue);background:rgba(10,102,194,.04);transform:translateX(3px)}
+.q-option.correct{border-color:var(--green);background:rgba(46,204,113,.08);color:var(--green-dark);font-weight:700}
+.q-option.wrong{border-color:#e11d48;background:rgba(225,29,72,.06);color:#be123c;font-weight:700}
+.q-option:disabled{cursor:default}
+.option-letter{width:26px;height:26px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;transition:all .18s}
+.q-option.correct .option-letter{background:var(--green);color:white}
+.q-option.wrong .option-letter{background:#e11d48;color:white}
+.q-explain{margin-top:1.25rem;padding:1rem 1.25rem;background:var(--bg2);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;font-size:.87rem;color:var(--text2);line-height:1.6;display:none}
+.q-explain.show{display:block}
+.quiz-nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1rem}
+.quiz-score-live{font-size:.88rem;font-weight:700;color:var(--text2)}
+.quiz-score-live span{color:var(--blue)}
+.next-btn{background:linear-gradient(135deg,var(--blue),var(--blue-light));color:white;border:none;border-radius:10px;padding:11px 24px;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;display:none}
+.next-btn:hover{transform:translateY(-1px);opacity:.92}
+.next-btn.show{display:inline-flex;align-items:center;gap:6px}
+.quiz-result{display:none}
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;box-shadow:var(--shadow);text-align:center}
+.result-score-ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--green) var(--pct,0%),var(--bg2) 0%);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;position:relative}
+.result-score-ring::before{content:'';position:absolute;width:90px;height:90px;border-radius:50%;background:white}
+.result-score-val{position:relative;z-index:1;font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--text)}
+.result-grade{font-family:var(--font-display);font-size:1.5rem;font-weight:800;margin-bottom:.4rem}
+.result-msg{color:var(--text2);font-size:.9rem;margin-bottom:2rem}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.result-stat{background:var(--bg);border-radius:12px;padding:1rem}
+.result-stat-val{font-family:var(--font-display);font-size:1.4rem;font-weight:800}
+.result-stat-val.green{color:var(--green-dark)}
+.result-stat-val.red{color:#e11d48}
+.result-stat-val.blue{color:var(--blue)}
+.result-stat-label{font-size:.77rem;color:var(--text3);margin-top:2px}
+.email-result-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;text-align:left}
+.email-result-box h4{font-size:.85rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+.email-row{display:flex;gap:8px;align-items:center}
+.email-row input{flex:1;border:1.5px solid var(--border);border-radius:9px;padding:9px 13px;font-family:var(--font);font-size:.88rem;outline:none;transition:border-color .2s;background:white}
+.email-row input:focus{border-color:var(--blue)}
+.email-send-btn{background:var(--green);color:white;border:none;border-radius:9px;padding:9px 16px;font-family:var(--font);font-size:.85rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s}
+.email-send-btn:hover{background:var(--green-dark)}
+.email-sent-msg{font-size:.8rem;color:var(--green-dark);margin-top:.5rem;display:none}
+.email-sent-msg.show{display:block}
+.result-name-input{border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-family:var(--font);font-size:.9rem;width:100%;max-width:280px;outline:none;text-align:center;margin-bottom:10px;transition:border-color .2s}
+.result-name-input:focus{border-color:var(--blue)}
+.save-score-btn{background:var(--green);color:white;border:none;border-radius:10px;padding:11px 24px;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s;display:block;margin:0 auto 1rem}
+.save-score-btn:hover{background:var(--green-dark)}
+.replay-btn{background:none;border:2px solid var(--border);border-radius:10px;padding:10px 22px;font-family:var(--font);font-size:.9rem;font-weight:600;cursor:pointer;color:var(--text2);transition:all .2s}
+.replay-btn:hover{border-color:var(--blue);color:var(--blue)}
+.review-section{margin-top:2rem;text-align:left}
+.review-title{font-family:var(--font-display);font-weight:800;font-size:1.05rem;margin-bottom:1rem;padding-bottom:.75rem;border-top:1px solid var(--border);padding-top:1.5rem}
+.review-item{padding:1rem;border-radius:10px;margin-bottom:8px;border:1px solid var(--border)}
+.review-item.correct{border-color:rgba(46,204,113,.4);background:rgba(46,204,113,.04)}
+.review-item.wrong{border-color:rgba(225,29,72,.3);background:rgba(225,29,72,.04)}
+.review-q{font-size:.87rem;font-weight:600;margin-bottom:4px}
+.review-ans{font-size:.82rem;color:var(--text2)}
+.review-ans .correct-ans{color:var(--green-dark);font-weight:600}
+.review-ans .your-ans{color:#e11d48;font-weight:600}
+
+/* ── FOOTER ── */
+footer{background:#0d1b2e;color:rgba(255,255,255,.6);padding:3rem 2rem;text-align:center}
+.foot-inner{max-width:900px;margin:0 auto}
+.foot-brand{font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin-bottom:.5rem;background:linear-gradient(135deg,var(--blue-light),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.foot-tagline{font-size:.85rem;margin-bottom:1.5rem;color:rgba(255,255,255,.5)}
+.foot-links{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:1.5rem}
+.foot-links a{color:rgba(255,255,255,.5);text-decoration:none;font-size:.82rem;transition:color .2s;cursor:pointer}
+.foot-links a:hover{color:var(--green-light)}
+.foot-contact{margin-bottom:1.25rem;font-size:.82rem}
+.foot-contact a{color:var(--blue-light);text-decoration:none}
+.foot-contact a:hover{color:var(--green-light)}
+.foot-db{margin-bottom:1.25rem;font-size:.78rem;color:rgba(255,255,255,.4)}
+.foot-disc{font-size:.78rem;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:#f59e0b;padding:8px 16px;border-radius:8px;display:inline-block}
+.foot-copy{font-size:.75rem;margin-top:1rem;color:rgba(255,255,255,.3)}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .about-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .disease-grid{grid-template-columns:1fr}
+  .setup-row{grid-template-columns:1fr}
+  .hero h1{font-size:2rem}
+  .search-box{flex-direction:column;padding:12px}
+  .search-box input{width:100%}
+  .search-btn{width:100%;justify-content:center}
+  .result-stats{grid-template-columns:repeat(3,1fr)}
+  .login-card{padding:2rem 1.5rem}
+}
+@media(max-width:768px){.stats-inner{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- ════════════ LOGIN OVERLAY ════════════ -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="40" height="40" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="lg0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0A66C2"/><stop offset="100%" style="stop-color:#2ECC71"/></linearGradient></defs>
+        <circle cx="17" cy="17" r="12" fill="url(#lg0)" opacity=".15"/>
+        <circle cx="17" cy="17" r="9" fill="url(#lg0)"/>
+        <circle cx="17" cy="5" r="2.5" fill="url(#lg0)"/>
+        <circle cx="17" cy="29" r="2.5" fill="url(#lg0)"/>
+        <circle cx="5" cy="17" r="2.5" fill="url(#lg0)"/>
+        <circle cx="29" cy="17" r="2.5" fill="url(#lg0)"/>
+        <circle cx="8.5" cy="8.5" r="2" fill="url(#lg0)"/>
+        <circle cx="25.5" cy="8.5" r="2" fill="url(#lg0)"/>
+        <circle cx="8.5" cy="25.5" r="2" fill="url(#lg0)"/>
+        <circle cx="25.5" cy="25.5" r="2" fill="url(#lg0)"/>
+        <circle cx="17" cy="17" r="3.5" fill="white" opacity=".7"/>
+        <circle cx="30" cy="30" r="7" fill="none" stroke="#2ECC71" stroke-width="2.5"/>
+        <line x1="35.5" y1="35.5" x2="40" y2="40" stroke="#2ECC71" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent">MicroDx</span>
+    </div>
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:.85rem;color:var(--text2)">Smart Disease Identifier for Students</div>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchTab('signin')">Sign In</button>
+      <button class="login-tab" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <div id="loginSuccess" class="login-success"></div>
+
+    <!-- Sign In -->
+    <div id="signinForm">
+      <div class="login-form-group">
+        <label>Email Address</label>
+        <input type="email" id="siEmail" placeholder="you@university.edu" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="login-form-group">
+        <label>Password</label>
+        <input type="password" id="siPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-submit" onclick="doLogin()">Sign In →</button>
+      <div class="login-divider">or</div>
+      <button class="login-guest" onclick="guestLogin()">👤 Continue as Guest</button>
+      <p style="font-size:.75rem;color:var(--text3);text-align:center;margin-top:1rem">Guest accounts cannot save scores to leaderboard or receive email results.</p>
+    </div>
+
+    <!-- Sign Up -->
+    <div id="signupForm" style="display:none">
+      <div class="form-row">
+        <div class="login-form-group">
+          <label>First Name</label>
+          <input type="text" id="suFirst" placeholder="John">
+        </div>
+        <div class="login-form-group">
+          <label>Last Name</label>
+          <input type="text" id="suLast" placeholder="Doe">
+        </div>
+      </div>
+      <div class="login-form-group">
+        <label>Email Address</label>
+        <input type="email" id="suEmail" placeholder="you@university.edu">
+      </div>
+      <div class="login-form-group">
+        <label>Password</label>
+        <input type="password" id="suPass" placeholder="Min 6 characters">
+        <div class="pass-hint">Password must be at least 6 characters.</div>
+      </div>
+      <div class="login-form-group">
+        <label>I am a...</label>
+        <select id="suRole" style="width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-family:var(--font);font-size:.9rem;color:var(--text);outline:none;background:var(--bg)">
+          <option>Microbiology Student</option>
+          <option>Medical Student</option>
+          <option>Healthcare Professional</option>
+          <option>Educator / Professor</option>
+          <option>Curious Learner</option>
+        </select>
+      </div>
+      <button class="login-submit" onclick="doSignup()">Create Account →</button>
+      <div class="login-divider">or</div>
+      <button class="login-guest" onclick="guestLogin()">👤 Continue as Guest</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ NAV ════════════ -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">
+    <svg class="logo-icon" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0A66C2"/><stop offset="100%" style="stop-color:#2ECC71"/></linearGradient></defs>
+      <circle cx="17" cy="17" r="12" fill="url(#lg1)" opacity=".15"/>
+      <circle cx="17" cy="17" r="9" fill="url(#lg1)"/>
+      <circle cx="17" cy="5" r="2.5" fill="url(#lg1)"/>
+      <circle cx="17" cy="29" r="2.5" fill="url(#lg1)"/>
+      <circle cx="5" cy="17" r="2.5" fill="url(#lg1)"/>
+      <circle cx="29" cy="17" r="2.5" fill="url(#lg1)"/>
+      <circle cx="8.5" cy="8.5" r="2" fill="url(#lg1)"/>
+      <circle cx="25.5" cy="8.5" r="2" fill="url(#lg1)"/>
+      <circle cx="8.5" cy="25.5" r="2" fill="url(#lg1)"/>
+      <circle cx="25.5" cy="25.5" r="2" fill="url(#lg1)"/>
+      <circle cx="17" cy="17" r="3.5" fill="white" opacity=".7"/>
+      <circle cx="30" cy="30" r="7" fill="none" stroke="#2ECC71" stroke-width="2.5"/>
+      <circle cx="30" cy="30" r="4" fill="none" stroke="#2ECC71" stroke-width="1.5"/>
+      <line x1="35.5" y1="35.5" x2="40" y2="40" stroke="#2ECC71" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <span class="nav-brand">MicroDx</span>
+  </a>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a onclick="showPage('finder')" id="nav-finder">Disease Finder</a></li>
+    <li><a onclick="showPage('bookmarks')" id="nav-bookmarks">Bookmarks</a></li>
+    <li><a onclick="showPage('quiz')" id="nav-quiz">🧠 Quiz</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">About</a></li>
+    <li><a onclick="showPage('contact')" id="nav-contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <div class="nav-user-area" id="navUserArea" style="display:none">
+    <div class="nav-avatar" id="navAvatar">?</div>
+    <span class="nav-username" id="navUsername"></span>
+    <button class="nav-logout" onclick="doLogout()">Logout</button>
+  </div>
+  <div class="hamburger" onclick="toggleMobile()"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <a onclick="showPage('home');toggleMobile()">🏠 Home</a>
+  <a onclick="showPage('finder');toggleMobile()">🔬 Disease Finder</a>
+  <a onclick="showPage('bookmarks');toggleMobile()">🔖 Bookmarks</a>
+  <a onclick="showPage('quiz');toggleMobile()">🧠 Quiz</a>
+  <a onclick="showPage('about');toggleMobile()">👨‍🎓 About</a>
+  <a onclick="showPage('contact');toggleMobile()">✉️ Contact</a>
+</div>
+
+<!-- ════════════ HOME ════════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg-dots"></div>
+    <div class="hero-badge">🧬 <span style="color:var(--green)">100+ Diseases</span> · Symptom-Based Matching · Educational Tool</div>
+    <h1>Identify Diseases<br><em>Smarter</em>, Not Harder</h1>
+    <p class="hero-sub">MicroDx helps microbiology students identify possible diseases from symptoms — with detailed info on causative organisms, disease types, and more.</p>
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="homeSearchInput" placeholder="Enter symptoms (fever, cough, diarrhea…)" onkeydown="if(event.key==='Enter')homeSearch()">
+      <button class="search-btn" onclick="homeSearch()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Identify
+      </button>
+    </div>
+    <div class="disclaimer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <strong>Educational purposes only</strong>&nbsp;— Not for medical diagnosis
+    </div>
+    <div class="hero-chips">
+      <div class="chip" onclick="quickSearch('fever cough')">🌡️ Fever + Cough</div>
+      <div class="chip" onclick="quickSearch('diarrhea vomiting')">🤢 Diarrhea + Vomiting</div>
+      <div class="chip" onclick="quickSearch('rash skin itching')">🔴 Rash + Skin</div>
+      <div class="chip" onclick="quickSearch('headache stiff neck')">🧠 Headache + Stiff Neck</div>
+      <div class="chip" onclick="quickSearch('jaundice liver')">🟡 Jaundice</div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="section-label">Why MicroDx</div>
+    <h2 class="section-title">Built for Students, by a Student</h2>
+    <p class="section-sub">A comprehensive, fast, and free tool to help you understand microbial diseases through symptom patterns.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon blue">🔬</div><div class="feat-title">100+ Diseases Covered</div><div class="feat-desc">From common bacterial infections to rare parasitic diseases — all in one searchable database.</div></div>
+      <div class="feat-card"><div class="feat-icon green">⚡</div><div class="feat-title">Symptom Matching</div><div class="feat-desc">Enter any combination of symptoms and instantly get ranked disease matches with match scores.</div></div>
+      <div class="feat-card"><div class="feat-icon purple">🏷️</div><div class="feat-title">Filter by Pathogen Type</div><div class="feat-desc">Narrow results by Bacteria, Virus, Fungus, Protozoa, or Helminths for focused study.</div></div>
+      <div class="feat-card"><div class="feat-icon blue">🔖</div><div class="feat-title">Save & Bookmark</div><div class="feat-desc">Bookmark diseases for quick access during study sessions.</div></div>
+      <div class="feat-card"><div class="feat-icon green">🧠</div><div class="feat-title">Interactive Quiz</div><div class="feat-desc">Test your knowledge with configurable quizzes and get your results emailed directly to you.</div></div>
+      <div class="feat-card"><div class="feat-icon purple">📧</div><div class="feat-title">Email Your Results</div><div class="feat-desc">After every quiz, receive a full score report and answer review in your inbox.</div></div>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div><div class="stat-val">100<span>+</span></div><div class="stat-label">Diseases in Database</div></div>
+      <div><div class="stat-val">5</div><div class="stat-label">Pathogen Categories</div></div>
+      <div><div class="stat-val">400<span>+</span></div><div class="stat-label">Symptoms Indexed</div></div>
+      <div><div class="stat-val">100<span>%</span></div><div class="stat-label">Free & Open Access</div></div>
+    </div>
+  </div>
+
+  <footer><div class="foot-inner">
+    <div class="foot-brand">MicroDx</div>
+    <div class="foot-tagline">Smart Disease Identifier for Students</div>
+    <div class="foot-links">
+      <a onclick="showPage('home')">Home</a>
+      <a onclick="showPage('finder')">Disease Finder</a>
+      <a onclick="showPage('quiz')">Quiz</a>
+      <a onclick="showPage('about')">About</a>
+      <a onclick="showPage('contact')">Contact</a>
+    </div>
+    <div class="foot-contact">📧 <a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div>
+    <div class="foot-db">Database: 100+ diseases · Bacteria · Virus · Fungus · Protozoa · Helminths</div>
+    <div class="foot-disc">⚠️ This tool is for educational purposes only and not a medical diagnosis.</div>
+    <div class="foot-copy">© 2025 MicroDx · Built with ❤️ by a Microbiology Student</div>
+  </div></footer>
+</div>
+
+<!-- ════════════ FINDER ════════════ -->
+<div id="page-finder" class="page">
+  <div class="finder-header">
+    <h2>🔬 Disease Finder</h2>
+    <p>Enter symptoms below to find matching diseases from our database of 100+ diseases</p>
+    <div class="finder-search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="finderInput" placeholder="e.g. fever, cough, rash, fatigue…" onkeydown="if(event.key==='Enter')runSearch()">
+      <button class="finder-btn" onclick="runSearch()">Search</button>
+    </div>
+  </div>
+  <div class="finder-body">
+    <div class="filters">
+      <span class="filter-label">Filter:</span>
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn bacteria" onclick="setFilter('bacteria',this)">🦠 Bacteria</button>
+      <button class="filter-btn virus" onclick="setFilter('virus',this)">🔴 Virus</button>
+      <button class="filter-btn fungus" onclick="setFilter('fungus',this)">🍄 Fungus</button>
+      <button class="filter-btn protozoa" onclick="setFilter('protozoa',this)">🔵 Protozoa</button>
+      <button class="filter-btn helminths" onclick="setFilter('helminths',this)">🪱 Helminths</button>
+    </div>
+    <div class="results-info">
+      <div class="results-count" id="resultsCount">Showing <strong>0</strong> diseases</div>
+      <select class="sort-select" id="sortSelect" onchange="renderCards()">
+        <option value="match">Sort: Best Match</option>
+        <option value="name">Sort: A–Z</option>
+        <option value="type">Sort: By Type</option>
+      </select>
+    </div>
+    <div id="diseaseGrid" class="disease-grid"></div>
+  </div>
+  <footer><div class="foot-inner">
+    <div class="foot-brand">MicroDx</div>
+    <div class="foot-links">
+      <a onclick="showPage('home')">Home</a><a onclick="showPage('finder')">Finder</a><a onclick="showPage('quiz')">Quiz</a><a onclick="showPage('about')">About</a><a onclick="showPage('contact')">Contact</a>
+    </div>
+    <div class="foot-contact">📧 <a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div>
+    <div class="foot-db">Database: 100+ diseases · Bacteria · Virus · Fungus · Protozoa · Helminths</div>
+    <div class="foot-disc">⚠️ Educational purposes only — not a medical diagnosis.</div>
+    <div class="foot-copy">© 2025 MicroDx</div>
+  </div></footer>
+</div>
+
+<!-- ════════════ BOOKMARKS ════════════ -->
+<div id="page-bookmarks" class="page">
+  <div class="bookmarks-page-header"><h2>🔖 Saved Diseases</h2><p>Your bookmarked diseases for quick study reference</p></div>
+  <div class="bookmarks-body">
+    <div id="bookmarksGrid" class="disease-grid"></div>
+    <div id="bookmarksEmpty" class="bookmarks-empty">
+      <div style="font-size:3rem;margin-bottom:1rem">🔖</div>
+      <h3>No bookmarks yet</h3>
+      <p>Go to Disease Finder and bookmark diseases to save them here.</p>
+      <button class="search-btn" style="margin-top:1.5rem;display:inline-flex" onclick="showPage('finder')">Go to Finder</button>
+    </div>
+  </div>
+  <footer><div class="foot-inner">
+    <div class="foot-brand">MicroDx</div>
+    <div class="foot-contact">📧 <a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div>
+    <div class="foot-disc">⚠️ Educational purposes only — not a medical diagnosis.</div>
+    <div class="foot-copy">© 2025 MicroDx</div>
+  </div></footer>
+</div>
+
+<!-- ════════════ QUIZ ════════════ -->
+<div id="page-quiz" class="page">
+  <div class="quiz-hero">
+    <h2>🧠 Microbiology Quiz</h2>
+    <p>Test your knowledge on 100+ diseases, microbes, and symptoms. Get your results by email!</p>
+  </div>
+  <div class="quiz-body">
+    <div id="quizSetupView">
+      <div class="quiz-setup">
+        <h3>⚙️ Quiz Settings</h3>
+        <div class="setup-row">
+          <div class="setup-group"><label>Category</label>
+            <select id="quizCategory">
+              <option value="all">All Categories</option>
+              <option value="bacteria">🦠 Bacteria only</option>
+              <option value="virus">🔴 Virus only</option>
+              <option value="fungus">🍄 Fungus only</option>
+              <option value="protozoa">🔵 Protozoa only</option>
+              <option value="helminths">🪱 Helminths only</option>
+            </select>
+          </div>
+          <div class="setup-group"><label>Number of Questions</label>
+            <select id="quizCount">
+              <option value="5">5 Questions (Quick)</option>
+              <option value="10" selected>10 Questions (Standard)</option>
+              <option value="15">15 Questions (Challenge)</option>
+              <option value="20">20 Questions (Full)</option>
+              <option value="30">30 Questions (Expert)</option>
+            </select>
+          </div>
+        </div>
+        <div class="setup-row">
+          <div class="setup-group"><label>Question Type</label>
+            <select id="quizType">
+              <option value="mixed">Mixed (All types)</option>
+              <option value="symptom">Symptoms → Disease</option>
+              <option value="organism">Microbe → Disease</option>
+              <option value="type">Disease → Pathogen Type</option>
+              <option value="info">Disease → Description</option>
+            </select>
+          </div>
+          <div class="setup-group"><label>Difficulty</label>
+            <select id="quizDiff">
+              <option value="easy">Easy (2 wrong options)</option>
+              <option value="medium" selected>Medium (3 wrong options)</option>
+              <option value="hard">Hard (All similar types)</option>
+            </select>
+          </div>
+        </div>
+        <button class="start-quiz-btn" onclick="startQuiz()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start Quiz
+        </button>
+      </div>
+      <div class="leaderboard-card">
+        <h3>🏆 Leaderboard</h3>
+        <div id="leaderboardList"><div class="lb-empty">No scores yet — be the first to play! 🎮</div></div>
+      </div>
+    </div>
+
+    <div id="quizActiveView" class="quiz-active">
+      <div class="quiz-meta">
+        <span id="qCounter">Question 1 of 10</span>
+        <span id="qCategory" style="color:var(--blue);font-weight:700"></span>
+      </div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+      <div class="quiz-q-card">
+        <div class="q-type-badge" id="qTypeBadge">Symptom Match</div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-options" id="qOptions"></div>
+        <div class="q-explain" id="qExplain"></div>
+      </div>
+      <div class="quiz-nav-row">
+        <div class="quiz-score-live">Score: <span id="liveScore">0</span></div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+
+    <div id="quizResultView" class="quiz-result">
+      <div class="result-card">
+        <div class="result-score-ring" id="resultRing"><div class="result-score-val" id="resultPct">0%</div></div>
+        <div class="result-grade" id="resultGrade"></div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-stats">
+          <div class="result-stat"><div class="result-stat-val green" id="resCorrect">0</div><div class="result-stat-label">Correct</div></div>
+          <div class="result-stat"><div class="result-stat-val red" id="resWrong">0</div><div class="result-stat-label">Wrong</div></div>
+          <div class="result-stat"><div class="result-stat-val blue" id="resTotal">0</div><div class="result-stat-label">Total Qs</div></div>
+        </div>
+
+        <!-- Email Results Box -->
+        <div class="email-result-box">
+          <h4>📧 Email Your Results</h4>
+          <div class="email-row">
+            <input type="email" id="emailResultInput" placeholder="your@email.com">
+            <button class="email-send-btn" onclick="sendEmailResult()">Send Results</button>
+          </div>
+          <div class="email-sent-msg" id="emailSentMsg">✅ Results sent! Check your inbox at <span id="emailSentTo"></span></div>
+        </div>
+
+        <p style="font-size:.85rem;color:var(--text2);margin-bottom:8px">Save your score to the leaderboard:</p>
+        <input class="result-name-input" id="playerName" type="text" placeholder="Enter your name…" maxlength="24">
+        <button class="save-score-btn" onclick="saveScore()">💾 Save to Leaderboard</button>
+        <button class="replay-btn" onclick="showPage('quiz')">↩ Play Again</button>
+
+        <div class="review-section">
+          <div class="review-title">📋 Answer Review</div>
+          <div id="reviewList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="foot-inner">
+    <div class="foot-brand">MicroDx</div>
+    <div class="foot-contact">📧 <a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div>
+    <div class="foot-disc">⚠️ Educational purposes only — not a medical diagnosis.</div>
+    <div class="foot-copy">© 2025 MicroDx</div>
+  </div></footer>
+</div>
+
+<!-- ════════════ ABOUT ════════════ -->
+<div id="page-about" class="page">
+  <div class="about-hero"><h2>About MicroDx 🧬</h2><p>A passion project built to make microbiology more accessible, interactive, and fun for students everywhere.</p></div>
+  <div class="about-body">
+    <div class="profile-card">
+      <div class="profile-avatar">👨‍🎓</div>
+      <div class="profile-name">Microbiology Student</div>
+      <div class="profile-role">🎓 BSc Microbiology · Healthcare Tech Enthusiast</div>
+      <div class="profile-bio">I built MicroDx during my third year of studying Microbiology because I was frustrated with scattered resources. I wanted one clean, simple tool where students could enter symptoms and immediately learn about possible causative organisms — the way we'd do it in a real clinical microbiology class. MicroDx is my answer to that gap. It's free, open, and always improving.</div>
+    </div>
+    <div class="about-grid">
+      <div class="about-card"><h3>🎯 Mission</h3><p>To create the most student-friendly microbiology reference tool — one that bridges classroom theory with practical symptom analysis.</p></div>
+      <div class="about-card"><h3>📚 How It Works</h3><p>MicroDx uses a curated database of 100+ diseases. Enter symptoms, get keyword-matched and ranked results, with the most likely disease highlighted.</p></div>
+      <div class="about-card"><h3>⚠️ Disclaimer</h3><p>This tool is strictly for educational purposes. It does not replace professional medical diagnosis, clinical testing, or physician advice.</p></div>
+      <div class="about-card"><h3>🚀 Future Plans</h3><p>AI-powered diagnosis hints, community case submissions, integration with microbiology textbook resources, and more quizzes coming soon.</p></div>
+    </div>
+  </div>
+  <footer><div class="foot-inner">
+    <div class="foot-brand">MicroDx</div>
+    <div class="foot-contact">📧 <a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div>
+    <div class="foot-disc">⚠️ Educational purposes only — not a medical diagnosis.</div>
+    <div class="foot-copy">© 2025 MicroDx · Built with ❤️ by a Microbiology Student</div>
+  </div></footer>
+</div>
+
+<!-- ════════════ CONTACT ════════════ -->
+<div id="page-contact" class="page">
+  <div class="contact-hero"><h2>Get in Touch ✉️</h2><p>Questions, feedback, disease suggestions, or collaboration ideas? We'd love to hear from you.</p></div>
+  <div class="contact-body">
+    <div class="contact-info-grid" style="margin-bottom:2rem">
+      <div class="contact-card"><div class="contact-icon">📧</div><div class="contact-label">Email</div><div class="contact-val"><a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div></div>
+      <div class="contact-card"><div class="contact-icon">🌍</div><div class="contact-label">Location</div><div class="contact-val">India · Remote</div></div>
+      <div class="contact-card"><div class="contact-icon">⏱️</div><div class="contact-label">Response Time</div><div class="contact-val">Within 48 hours</div></div>
+      <div class="contact-card"><div class="contact-icon">🧬</div><div class="contact-label">Database</div><div class="contact-val">100+ Diseases</div></div>
+    </div>
+    <div class="contact-form">
+      <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;margin-bottom:1.5rem">Send a Message</h3>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="John"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Doe"></div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@university.edu"></div>
+      <div class="form-group"><label>Subject</label>
+        <select>
+          <option>General Feedback</option>
+          <option>Bug Report</option>
+          <option>Disease Database Suggestion</option>
+          <option>Collaboration</option>
+          <option>Academic Inquiry</option>
+          <option>Quiz Feedback</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Share your thoughts, suggest a disease to add, report a bug…"></textarea></div>
+      <button class="submit-btn" onclick="submitForm()">Send Message →</button>
+      <div class="success-msg" id="successMsg">✅ Message sent! We'll get back to you within 48 hours at microdx@gmail.com</div>
+    </div>
+  </div>
+  <footer><div class="foot-inner">
+    <div class="foot-brand">MicroDx</div>
+    <div class="foot-tagline">Smart Disease Identifier for Students</div>
+    <div class="foot-links">
+      <a onclick="showPage('home')">Home</a><a onclick="showPage('finder')">Disease Finder</a><a onclick="showPage('quiz')">Quiz</a><a onclick="showPage('about')">About</a>
+    </div>
+    <div class="foot-contact">📧 Contact us: <a href="mailto:microdx@gmail.com">microdx@gmail.com</a></div>
+    <div class="foot-db">Database: 100+ diseases · Bacteria · Virus · Fungus · Protozoa · Helminths</div>
+    <div class="foot-disc">⚠️ This tool is for educational purposes only and not a medical diagnosis.</div>
+    <div class="foot-copy">© 2025 MicroDx · Built with ❤️ by a Microbiology Student · India</div>
+  </div></footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  COMPREHENSIVE DISEASE DATABASE — 100+ diseases
+// ═══════════════════════════════════════════════════
+const DISEASES = [
+// ─── BACTERIA (30) ───
+{id:1,name:"Tuberculosis",organism:"Mycobacterium tuberculosis",type:"bacteria",desc:"Chronic lung infection spread via airborne droplets. Can affect other organs in miliary TB.",symptoms:["fever","cough","weight loss","night sweats","fatigue","chest pain","hemoptysis","blood in sputum"]},
+{id:2,name:"Cholera",organism:"Vibrio cholerae",type:"bacteria",desc:"Waterborne disease causing profuse rice-water diarrhoea and life-threatening dehydration.",symptoms:["severe diarrhea","rice water stool","vomiting","dehydration","muscle cramps","dry mouth","sunken eyes"]},
+{id:3,name:"Typhoid Fever",organism:"Salmonella typhi",type:"bacteria",desc:"Systemic infection from contaminated food/water. Classic rose spots on abdomen.",symptoms:["high fever","abdominal pain","headache","diarrhea","constipation","rose spots","rash","fatigue","loss of appetite"]},
+{id:4,name:"Staphylococcal Infection",organism:"Staphylococcus aureus",type:"bacteria",desc:"Common skin infection causing boils, abscesses, impetigo, and cellulitis. Can cause sepsis.",symptoms:["skin infection","pus","redness","swelling","pain","abscess","boil","fever","warmth"]},
+{id:5,name:"Streptococcal Pharyngitis",organism:"Streptococcus pyogenes",type:"bacteria",desc:"Bacterial throat infection causing strep throat with painful swallowing and tonsillar exudate.",symptoms:["sore throat","fever","swollen lymph nodes","headache","redness","difficulty swallowing","tonsillitis","no cough"]},
+{id:6,name:"Pneumonia",organism:"Streptococcus pneumoniae",type:"bacteria",desc:"Lobar lung infection causing alveolar consolidation. Can be life-threatening in elderly.",symptoms:["cough","breathing difficulty","shortness of breath","fever","chest pain","fatigue","chills","phlegm","rust colored sputum"]},
+{id:7,name:"Botulism",organism:"Clostridium botulinum",type:"bacteria",desc:"Toxin-producing illness causing descending flaccid paralysis. Associated with canned foods.",symptoms:["food poisoning","nausea","vomiting","double vision","difficulty swallowing","muscle weakness","paralysis","fatigue","dry mouth"]},
+{id:8,name:"Tetanus",organism:"Clostridium tetani",type:"bacteria",desc:"Wound infection neurotoxin causes risus sardonicus and painful muscle spasms.",symptoms:["muscle stiffness","jaw stiffness","trismus","muscle spasms","difficulty swallowing","rigid abdomen","fever","sweating","opisthotonus"]},
+{id:9,name:"E. coli Infection",organism:"Escherichia coli",type:"bacteria",desc:"Food contamination causing intestinal infection. EHEC strains cause haemorrhagic colitis.",symptoms:["diarrhea","cramps","abdominal pain","nausea","vomiting","fever","bloody stool","haematuria"]},
+{id:10,name:"Gastritis / Peptic Ulcer",organism:"Helicobacter pylori",type:"bacteria",desc:"Stomach lining infection. Major cause of peptic ulcers and gastric adenocarcinoma.",symptoms:["ulcers","stomach pain","nausea","bloating","belching","loss of appetite","vomiting","heartburn","indigestion"]},
+{id:11,name:"Diphtheria",organism:"Corynebacterium diphtheriae",type:"bacteria",desc:"Throat infection forming a grey pseudomembrane. Exotoxin causes myocarditis and neuropathy.",symptoms:["sore throat","pseudomembrane","hoarseness","fever","swollen neck","difficulty breathing","bull neck","fatigue","weak pulse"]},
+{id:12,name:"Whooping Cough",organism:"Bordetella pertussis",type:"bacteria",desc:"Highly contagious respiratory disease with paroxysmal coughing fits and inspiratory whoop.",symptoms:["severe cough","whooping sound","cough paroxysms","vomiting after cough","runny nose","low fever","post-tussive vomiting"]},
+{id:13,name:"Lyme Disease",organism:"Borrelia burgdorferi",type:"bacteria",desc:"Tick-borne disease with bull's-eye rash (erythema migrans). Can cause arthritis and neuropathy.",symptoms:["erythema migrans","bulls eye rash","fever","fatigue","headache","muscle aches","joint pain","facial palsy","rash"]},
+{id:14,name:"Syphilis",organism:"Treponema pallidum",type:"bacteria",desc:"Multistage STI. Primary: chancre; Secondary: rash on palms/soles; Tertiary: gummas, aortitis.",symptoms:["chancre","rash","fever","swollen lymph nodes","sore throat","headache","fatigue","hair loss","palmar rash"]},
+{id:15,name:"Gonorrhoea",organism:"Neisseria gonorrhoeae",type:"bacteria",desc:"Sexually transmitted infection affecting urogenital tract. Can cause PID and infertility.",symptoms:["urethral discharge","burning urination","pelvic pain","sore throat","joint pain","swollen lymph nodes","vaginal discharge","rectal pain"]},
+{id:16,name:"Plague",organism:"Yersinia pestis",type:"bacteria",desc:"Flea-borne zoonosis. Bubonic plague causes painful buboes in lymph nodes.",symptoms:["fever","bubo","swollen lymph nodes","chills","headache","weakness","hemorrhage","cough","chest pain"]},
+{id:17,name:"Anthrax",organism:"Bacillus anthracis",type:"bacteria",desc:"Spore-forming bacterium. Cutaneous: painless black eschar; Inhalational: haemorrhagic mediastinitis.",symptoms:["skin sore","black eschar","fever","fatigue","shortness of breath","chest pain","swelling","nausea","vomiting"]},
+{id:18,name:"Brucellosis",organism:"Brucella melitensis",type:"bacteria",desc:"Zoonotic infection from raw dairy or livestock. Causes undulant fever and orchitis.",symptoms:["undulant fever","sweating","joint pain","fatigue","headache","loss of appetite","muscle pain","back pain","orchitis"]},
+{id:19,name:"Listeriosis",organism:"Listeria monocytogenes",type:"bacteria",desc:"Foodborne infection dangerous in pregnancy. Can cause neonatal meningitis.",symptoms:["fever","muscle aches","nausea","diarrhea","headache","stiff neck","confusion","seizures","miscarriage"]},
+{id:20,name:"Leprosy",organism:"Mycobacterium leprae",type:"bacteria",desc:"Chronic granulomatous disease affecting skin and peripheral nerves. Causes deformities.",symptoms:["skin lesions","numbness","muscle weakness","nasal congestion","eye problems","loss of sensation","claw hand","leonine face"]},
+{id:21,name:"Meningococcal Disease",organism:"Neisseria meningitidis",type:"bacteria",desc:"Life-threatening meningitis and septicaemia with non-blanching petechial rash.",symptoms:["severe headache","stiff neck","fever","photophobia","vomiting","rash","petechiae","purpura","confusion"]},
+{id:22,name:"Salmonellosis",organism:"Salmonella enteritidis",type:"bacteria",desc:"Foodborne gastroenteritis from poultry, eggs, dairy. Self-limiting in healthy individuals.",symptoms:["diarrhea","fever","abdominal cramps","vomiting","nausea","headache","muscle pain","chills"]},
+{id:23,name:"Shigellosis / Bacillary Dysentery",organism:"Shigella dysenteriae",type:"bacteria",desc:"Highly infectious dysentery causing bloody mucoid stools with tenesmus.",symptoms:["bloody diarrhea","mucus in stool","fever","abdominal cramps","tenesmus","nausea","vomiting","rectal pain"]},
+{id:24,name:"Rickettsia / Rocky Mountain Spotted Fever",organism:"Rickettsia rickettsii",type:"bacteria",desc:"Tick-borne intracellular infection. Classic triad: fever, rash, tick exposure.",symptoms:["fever","spotted rash","headache","muscle pain","nausea","vomiting","rash wrists ankles","abdominal pain"]},
+{id:25,name:"Q Fever",organism:"Coxiella burnetii",type:"bacteria",desc:"Zoonotic infection from livestock. Causes self-limiting febrile illness and atypical pneumonia.",symptoms:["fever","fatigue","headache","muscle pain","chest pain","cough","hepatitis","rash"]},
+{id:26,name:"Chlamydia",organism:"Chlamydia trachomatis",type:"bacteria",desc:"Most common bacterial STI. Often asymptomatic. Can cause PID, ectopic pregnancy, infertility.",symptoms:["discharge","burning urination","pelvic pain","rectal pain","eye infection","genital pain","no symptoms"]},
+{id:27,name:"Typhus",organism:"Rickettsia prowazekii",type:"bacteria",desc:"Louse-borne epidemic typhus. Causes severe febrile illness with rash starting on trunk.",symptoms:["fever","rash","headache","muscle pain","chills","cough","stupor","delirium","trunk rash"]},
+{id:28,name:"Tularaemia",organism:"Francisella tularensis",type:"bacteria",desc:"Zoonosis from rabbits/ticks. Ulceroglandular form has skin ulcer with regional lymphadenopathy.",symptoms:["skin ulcer","swollen lymph nodes","fever","headache","muscle pain","fatigue","pneumonia","chest pain"]},
+{id:29,name:"Legionnaires' Disease",organism:"Legionella pneumophila",type:"bacteria",desc:"Severe pneumonia from aerosolised water (cooling towers, showers). Relative bradycardia.",symptoms:["fever","cough","shortness of breath","muscle pain","headache","diarrhea","confusion","nausea","chest pain"]},
+{id:30,name:"Scarlet Fever",organism:"Streptococcus pyogenes",type:"bacteria",desc:"Strep throat with erythrogenic toxin causing sandpaper rash and strawberry tongue.",symptoms:["sore throat","sandpaper rash","strawberry tongue","fever","flushed face","headache","swollen lymph nodes","nausea"]},
+
+// ─── VIRUS (35) ───
+{id:31,name:"COVID-19",organism:"SARS-CoV-2",type:"virus",desc:"Respiratory illness ranging from mild cold to severe ARDS. Loss of smell/taste is hallmark.",symptoms:["fever","cough","shortness of breath","loss of smell","loss of taste","fatigue","headache","sore throat","body pain","diarrhea"]},
+{id:32,name:"Dengue Fever",organism:"Dengue virus (Flavivirus)",type:"virus",desc:"Mosquito-borne disease. Breakbone fever with severe myalgia; dengue haemorrhagic fever in severe cases.",symptoms:["high fever","body pain","severe headache","retroorbital eye pain","joint pain","muscle pain","rash","nausea","vomiting","bleeding"]},
+{id:33,name:"Measles",organism:"Measles morbillivirus",type:"virus",desc:"Highly contagious. Prodrome: cough, coryza, conjunctivitis. Koplik spots then maculopapular rash.",symptoms:["fever","rash","cough","runny nose","red eyes","Koplik spots","photophobia","sore throat","conjunctivitis"]},
+{id:34,name:"Mumps",organism:"Mumps paramyxovirus",type:"virus",desc:"Parotid gland swelling. Complications: orchitis, oophoritis, aseptic meningitis.",symptoms:["swollen parotid glands","jaw pain","fever","headache","muscle aches","fatigue","orchitis","ear pain"]},
+{id:35,name:"Chickenpox",organism:"Varicella-Zoster virus",type:"virus",desc:"Highly contagious. Successive crops of pruritic vesicles in different stages simultaneously.",symptoms:["fever","pruritic rash","vesicles","blisters","itching","fatigue","loss of appetite","headache","crusting lesions"]},
+{id:36,name:"Hepatitis A",organism:"Hepatitis A virus",type:"virus",desc:"Faeco-oral transmission. Acute self-limiting hepatitis. Vaccine-preventable.",symptoms:["jaundice","fatigue","nausea","abdominal pain","fever","loss of appetite","dark urine","pale stools","vomiting","itching"]},
+{id:37,name:"Hepatitis B",organism:"Hepatitis B virus",type:"virus",desc:"Blood/sexual transmission. Can cause chronic hepatitis, cirrhosis, hepatocellular carcinoma.",symptoms:["jaundice","fatigue","abdominal pain","nausea","vomiting","dark urine","joint pain","fever","loss of appetite","liver issues"]},
+{id:38,name:"Hepatitis C",organism:"Hepatitis C virus",type:"virus",desc:"Blood-borne. Most cases become chronic. Leading cause of liver cirrhosis and HCC.",symptoms:["fatigue","jaundice","abdominal pain","nausea","loss of appetite","dark urine","joint pain","muscle pain"]},
+{id:39,name:"HIV / AIDS",organism:"Human Immunodeficiency Virus",type:"virus",desc:"Attacks CD4 T-cells leading to immune deficiency. AIDS defined by CD4<200 or AIDS-defining illness.",symptoms:["AIDS","immune weakness","fever","swollen lymph nodes","fatigue","rash","sore throat","night sweats","weight loss","opportunistic infections"]},
+{id:40,name:"Influenza",organism:"Influenza A/B virus",type:"virus",desc:"Seasonal flu. Abrupt onset of fever, myalgia, headache. Complications: pneumonia, encephalitis.",symptoms:["fever","fatigue","cough","sore throat","body aches","headache","chills","runny nose","sneezing","malaise"]},
+{id:41,name:"Rabies",organism:"Rabies lyssavirus",type:"virus",desc:"Fatal encephalitis from animal bite. Hydrophobia and aerophobia are pathognomonic.",symptoms:["fever","hydrophobia","aerophobia","agitation","paralysis","confusion","hallucinations","excessive salivation","headache"]},
+{id:42,name:"Ebola",organism:"Ebola virus (Filovirus)",type:"virus",desc:"Haemorrhagic fever with >50% mortality. Fruit bats reservoir. Severe coagulopathy.",symptoms:["fever","severe headache","muscle pain","fatigue","diarrhea","vomiting","bleeding","rash","abdominal pain","hiccups"]},
+{id:43,name:"Yellow Fever",organism:"Yellow fever virus (Flavivirus)",type:"virus",desc:"Mosquito-borne. Silent period after initial fever; then jaundice, bleeding, organ failure.",symptoms:["fever","headache","jaundice","muscle pain","nausea","vomiting","fatigue","backache","chills","haemorrhage"]},
+{id:44,name:"Poliomyelitis",organism:"Poliovirus",type:"virus",desc:"Mostly asymptomatic but <1% develop asymmetric flaccid paralysis. Vaccine-preventable.",symptoms:["paralysis","fever","fatigue","headache","vomiting","stiff neck","limb pain","muscle weakness","sore throat","asymmetric weakness"]},
+{id:45,name:"Chikungunya",organism:"Chikungunya alphavirus",type:"virus",desc:"Mosquito-borne. Abrupt fever with incapacitating symmetrical joint pain. Often chronic arthralgia.",symptoms:["fever","joint pain","rash","muscle pain","headache","fatigue","joint swelling","chills","arthralgia"]},
+{id:46,name:"Zika Virus Disease",organism:"Zika virus (Flavivirus)",type:"virus",desc:"Mosquito-borne. Mild illness but causes microcephaly in foetuses and Guillain-Barré syndrome.",symptoms:["rash","fever","joint pain","red eyes","headache","muscle pain","fatigue","conjunctivitis"]},
+{id:47,name:"West Nile Fever",organism:"West Nile virus (Flavivirus)",type:"virus",desc:"Bird-to-mosquito-to-human. Most asymptomatic; severe cases: encephalitis, meningitis.",symptoms:["fever","headache","fatigue","rash","nausea","vomiting","muscle weakness","confusion","stiff neck"]},
+{id:48,name:"Japanese Encephalitis",organism:"Japanese encephalitis virus",type:"virus",desc:"Mosquito-borne. Leading cause of viral encephalitis in Asia. High mortality and morbidity.",symptoms:["fever","headache","confusion","seizures","paralysis","stiff neck","vomiting","coma","tremors"]},
+{id:49,name:"Herpes Simplex",organism:"Herpes simplex virus 1/2",type:"virus",desc:"HSV-1: oro-labial herpes; HSV-2: genital herpes. Latent in dorsal root ganglia; reactivates.",symptoms:["blisters","sores","itching","burning","fever","headache","swollen lymph nodes","tingling","painful ulcers"]},
+{id:50,name:"Herpes Zoster (Shingles)",organism:"Varicella-Zoster virus",type:"virus",desc:"Reactivation of latent VZV along a dermatome. Post-herpetic neuralgia is a common complication.",symptoms:["dermatomal rash","blisters","burning pain","itching","fever","headache","photophobia","post-herpetic neuralgia"]},
+{id:51,name:"Epstein-Barr / Mononucleosis",organism:"Epstein-Barr virus (EBV)",type:"virus",desc:"Causes infectious mononucleosis. Classic triad: sore throat, lymphadenopathy, splenomegaly.",symptoms:["sore throat","swollen lymph nodes","fatigue","fever","splenomegaly","rash","headache","loss of appetite"]},
+{id:52,name:"Cytomegalovirus (CMV)",organism:"Cytomegalovirus",type:"virus",desc:"Common herpesvirus; usually mild. Severe in immunocompromised: retinitis, colitis, pneumonitis.",symptoms:["fever","fatigue","sore throat","swollen lymph nodes","muscle aches","pneumonia","retinitis","colitis"]},
+{id:53,name:"Rotavirus Gastroenteritis",organism:"Rotavirus",type:"virus",desc:"Leading cause of severe diarrhoea in children under 5. Oral-faecal transmission.",symptoms:["watery diarrhea","vomiting","fever","abdominal pain","dehydration","loss of appetite"]},
+{id:54,name:"Norovirus Gastroenteritis",organism:"Norovirus",type:"virus",desc:"Highly contagious. Projectile vomiting and diarrhoea lasting 1-3 days. Food/cruise ship outbreaks.",symptoms:["vomiting","diarrhea","nausea","stomach cramps","low fever","headache","muscle aches","dehydration"]},
+{id:55,name:"Rubella (German Measles)",organism:"Rubella virus",type:"virus",desc:"Mild febrile rash illness. Congenital rubella syndrome causes deafness, heart defects, cataracts.",symptoms:["rash","fever","swollen lymph nodes","joint pain","headache","runny nose","red eyes","mild fever"]},
+{id:56,name:"Mumps",organism:"Mumps paramyxovirus",type:"virus",desc:"Salivary gland swelling. Complication: aseptic meningitis, sensorineural deafness.",symptoms:["swelling glands","jaw pain","fever","headache","muscle aches","fatigue","loss of appetite","orchitis"]},
+{id:57,name:"SARS",organism:"SARS-CoV-1",type:"virus",desc:"Severe acute respiratory syndrome. 2003 outbreak. High mortality with ARDS.",symptoms:["fever","cough","shortness of breath","muscle aches","headache","diarrhea","fatigue","chills","pneumonia"]},
+{id:58,name:"MERS",organism:"MERS-CoV",type:"virus",desc:"Middle East Respiratory Syndrome. Dromedary camels reservoir. Severe pneumonia, kidney failure.",symptoms:["fever","cough","shortness of breath","pneumonia","kidney failure","diarrhea","nausea","vomiting"]},
+{id:59,name:"Marburg Virus Disease",organism:"Marburg virus (Filovirus)",type:"virus",desc:"Severe haemorrhagic fever related to Ebola. High mortality. Fruit bat reservoir.",symptoms:["fever","headache","muscle pain","rash","vomiting","diarrhea","bleeding","jaundice","severe malaise"]},
+{id:60,name:"Monkeypox",organism:"Monkeypox virus (Orthopoxvirus)",type:"virus",desc:"Zoonosis causing smallpox-like illness with distinctive rash progression from papules to pustules.",symptoms:["fever","rash","pustules","swollen lymph nodes","headache","muscle aches","backache","fatigue","vesicles"]},
+{id:61,name:"Hantavirus Pulmonary Syndrome",organism:"Hantavirus",type:"virus",desc:"Rodent-borne. Rapid onset of fever then non-cardiogenic pulmonary oedema with high mortality.",symptoms:["fever","fatigue","muscle aches","cough","shortness of breath","headache","dizziness","nausea","pulmonary edema"]},
+{id:62,name:"Hand, Foot and Mouth Disease",organism:"Coxsackievirus A16",type:"virus",desc:"Common in children. Ulcers in mouth, vesicles on palms and soles. Usually self-limiting.",symptoms:["mouth sores","hand rash","foot rash","fever","sore throat","loss of appetite","blisters","drooling"]},
+{id:63,name:"Polio (Post-Polio Syndrome)",organism:"Poliovirus",type:"virus",desc:"Late deterioration decades after polio infection with new muscle weakness and fatigue.",symptoms:["muscle weakness","fatigue","muscle pain","breathing problems","swallowing difficulty","cold intolerance"]},
+{id:64,name:"Viral Haemorrhagic Fever",organism:"Various Arenaviruses",type:"virus",desc:"Group of illnesses including Lassa fever. Fever with haemorrhagic manifestations and shock.",symptoms:["fever","bleeding","rash","muscle pain","vomiting","diarrhea","shock","organ failure","red eyes"]},
+{id:65,name:"Adenovirus Infection",organism:"Adenovirus",type:"virus",desc:"Causes respiratory illness, conjunctivitis, gastroenteritis, haemorrhagic cystitis.",symptoms:["cough","sore throat","fever","runny nose","pink eye","diarrhea","vomiting","rash","urinary symptoms"]},
+
+// ─── FUNGUS (15) ───
+{id:66,name:"Candidiasis",organism:"Candida albicans",type:"fungus",desc:"Oral thrush: white patches; Vulvovaginitis: cottage cheese discharge; Invasive in immunocompromised.",symptoms:["white patches mouth","itching","burning","discharge","redness","soreness","difficulty swallowing","rash"]},
+{id:67,name:"Aspergillosis",organism:"Aspergillus fumigatus",type:"fungus",desc:"Lung infection from inhaled conidia. Invasive form in neutropenic patients. Galactomannan marker.",symptoms:["cough","shortness of breath","fever","chest pain","blood in sputum","fatigue","wheezing","haemoptysis"]},
+{id:68,name:"Cryptococcosis",organism:"Cryptococcus neoformans",type:"fungus",desc:"Causes subacute meningitis in HIV patients. Encapsulated yeast detected by India ink.",symptoms:["headache","fever","stiff neck","cough","fatigue","confusion","nausea","visual disturbance","photophobia"]},
+{id:69,name:"Ringworm / Tinea Corporis",organism:"Dermatophytes (Trichophyton spp.)",type:"fungus",desc:"Superficial skin infection causing circular erythematous scaling lesion with central clearing.",symptoms:["ring shaped rash","itching","scaly skin","red patches","circular lesion","blisters","skin peeling"]},
+{id:70,name:"Tinea Capitis",organism:"Trichophyton tonsurans",type:"fungus",desc:"Scalp ringworm. Causes endothrix or ectothrix hair invasion with alopecia in children.",symptoms:["scalp infection","hair loss","itching","scaly scalp","bald patches","dandruff","redness","kerion"]},
+{id:71,name:"Onychomycosis",organism:"Trichophyton rubrum",type:"fungus",desc:"Chronic nail fungal infection. Distal subungual most common; causes thickened dystrophic nails.",symptoms:["nail thickening","discoloured nails","brittle nails","crumbling nails","nail separation","onycholysis"]},
+{id:72,name:"Histoplasmosis",organism:"Histoplasma capsulatum",type:"fungus",desc:"Inhaled from bird/bat droppings. Mimics TB with cavitary lung disease in immunocompromised.",symptoms:["fever","cough","chest pain","fatigue","muscle aches","headache","chills","weight loss","night sweats"]},
+{id:73,name:"Mucormycosis (Black Fungus)",organism:"Rhizopus / Mucor species",type:"fungus",desc:"Angioinvasive mould. Affects sinuses/orbits/brain in diabetics. Associated with COVID-19.",symptoms:["facial pain","swelling","fever","blackish discharge","blurred vision","headache","cough","palatal necrosis","proptosis"]},
+{id:74,name:"Coccidioidomycosis",organism:"Coccidioides immitis",type:"fungus",desc:"Valley fever endemic to arid Americas. Most asymptomatic; can cause chronic pulmonary disease.",symptoms:["fever","cough","fatigue","chest pain","rash","joint pain","headache","weight loss","night sweats"]},
+{id:75,name:"Blastomycosis",organism:"Blastomyces dermatitidis",type:"fungus",desc:"Dimorphic fungus from soil. Causes pulmonary disease with verrucous skin lesions.",symptoms:["fever","cough","chest pain","weight loss","fatigue","skin lesions","warty growths","night sweats"]},
+{id:76,name:"Paracoccidioidomycosis",organism:"Paracoccidioides brasiliensis",type:"fungus",desc:"Endemic to Latin America. Causes chronic pulmonary and mucosal lesions.",symptoms:["cough","ulcers","weight loss","fatigue","swollen lymph nodes","skin lesions","fever","hoarseness"]},
+{id:77,name:"Tinea Pedis (Athlete's Foot)",organism:"Trichophyton mentagrophytes",type:"fungus",desc:"Interdigital foot fungal infection causing maceration, scaling, and itching.",symptoms:["foot itching","skin peeling","blisters","redness","burning","cracked skin","foot odor","scaling between toes"]},
+{id:78,name:"Tinea Versicolor",organism:"Malassezia furfur",type:"fungus",desc:"Pityriasis versicolor causing hypo/hyperpigmented macules on trunk. Yeast on greasy skin.",symptoms:["discoloured patches","scaling","itching","white patches","brown patches","flaky skin","trunk rash"]},
+{id:79,name:"Pneumocystis Pneumonia (PCP)",organism:"Pneumocystis jirovecii",type:"fungus",desc:"Opportunistic pneumonia in HIV/AIDS patients. Presents with exertional dyspnoea and dry cough.",symptoms:["shortness of breath","dry cough","fever","fatigue","weight loss","night sweats","low oxygen"]},
+{id:80,name:"Sporotrichosis",organism:"Sporothrix schenckii",type:"fungus",desc:"Rose-thorn disease from plant material. Lymphocutaneous form with nodular lymphangitis.",symptoms:["skin nodule","ulcer","swollen lymph nodes","painless bump","redness","fever","joint pain"]},
+
+// ─── PROTOZOA (12) ───
+{id:81,name:"Malaria",organism:"Plasmodium falciparum / vivax",type:"protozoa",desc:"Anopheles-transmitted. Cyclical fever hallmark. P.falciparum causes severe/cerebral malaria.",symptoms:["cyclical fever","chills","sweating","headache","nausea","vomiting","fatigue","muscle aches","anemia","jaundice","splenomegaly"]},
+{id:82,name:"Amoebiasis",organism:"Entamoeba histolytica",type:"protozoa",desc:"Intestinal infection causing dysentery. Flask-shaped ulcers. Can cause amoebic liver abscess.",symptoms:["bloody diarrhea","abdominal cramps","fever","nausea","weight loss","liver pain","vomiting","tenesmus"]},
+{id:83,name:"Giardiasis",organism:"Giardia lamblia",type:"protozoa",desc:"Waterborne intestinal infection causing malabsorption, steatorrhoea, and bloating.",symptoms:["diarrhea","bloating","gas","abdominal pain","nausea","fatigue","weight loss","greasy stools","flatulence"]},
+{id:84,name:"African Sleeping Sickness",organism:"Trypanosoma brucei",type:"protozoa",desc:"Tsetse fly-transmitted. Stage 1: haemo-lymphatic; Stage 2: CNS involvement with Winterbottom sign.",symptoms:["sleeping sickness","fever","headache","joint pain","itching","swollen lymph nodes","confusion","sleep disturbance","chancre"]},
+{id:85,name:"Leishmaniasis",organism:"Leishmania donovani",type:"protozoa",desc:"Sandfly-transmitted. Kala-azar: hepatosplenomegaly, pancytopenia, hyperpigmentation.",symptoms:["skin ulcers","fever","weight loss","fatigue","enlarged spleen","enlarged liver","anemia","swollen lymph nodes","darkening skin"]},
+{id:86,name:"Chagas Disease",organism:"Trypanosoma cruzi",type:"protozoa",desc:"Triatomine bug-transmitted. Romaña sign (periorbital oedema). Chronic: cardiomyopathy, megacolon.",symptoms:["fever","fatigue","body aches","rash","swelling at bite","swollen eye","enlarged heart","arrhythmia","Romana sign"]},
+{id:87,name:"Toxoplasmosis",organism:"Toxoplasma gondii",type:"protozoa",desc:"Cat faeces transmission. Congenital: triad of chorioretinitis, hydrocephalus, intracranial calcifications.",symptoms:["flu like symptoms","swollen lymph nodes","headache","fever","muscle aches","eye pain","fatigue","confusion","encephalitis"]},
+{id:88,name:"Cryptosporidiosis",organism:"Cryptosporidium parvum",type:"protozoa",desc:"Waterborne. Self-limiting diarrhoea in healthy; chronic profuse diarrhoea in AIDS patients.",symptoms:["watery diarrhea","abdominal cramps","nausea","vomiting","fever","dehydration","weight loss","fatigue"]},
+{id:89,name:"Babesiosis",organism:"Babesia microti",type:"protozoa",desc:"Tick-borne intra-erythrocytic parasite. Resembles malaria. Severe in asplenic patients.",symptoms:["fever","chills","sweating","headache","fatigue","muscle aches","anemia","haemolysis","dark urine"]},
+{id:90,name:"Acanthamoeba Keratitis",organism:"Acanthamoeba species",type:"protozoa",desc:"Contact lens-associated corneal infection. Causes severe eye pain and vision loss.",symptoms:["eye pain","eye redness","blurred vision","tearing","photophobia","foreign body sensation","vision loss"]},
+{id:91,name:"Microsporidiosis",organism:"Enterocytozoon bieneusi",type:"protozoa",desc:"Opportunistic infection in HIV patients. Causes chronic diarrhoea and wasting syndrome.",symptoms:["chronic diarrhea","weight loss","fatigue","abdominal pain","nausea","fever","eye infection"]},
+{id:92,name:"Naegleria Infection (PAM)",organism:"Naegleria fowleri",type:"protozoa",desc:"Brain-eating amoeba from warm freshwater. Causes primary amoebic meningoencephalitis. Near 100% fatal.",symptoms:["severe headache","fever","vomiting","stiff neck","confusion","seizures","hallucinations","coma","loss of smell"]},
+
+// ─── HELMINTHS (15) ───
+{id:93,name:"Ascariasis",organism:"Ascaris lumbricoides",type:"helminths",desc:"Largest intestinal nematode. Heavy loads cause Löffler syndrome, intestinal obstruction.",symptoms:["abdominal pain","nausea","diarrhea","cough","shortness of breath","worms in stool","malnutrition","weight loss","Loeffler syndrome"]},
+{id:94,name:"Pinworm Infection",organism:"Enterobius vermicularis",type:"helminths",desc:"Most common helminth in children. Female migrates to anus at night to lay eggs causing pruritus ani.",symptoms:["perianal itching","restlessness","insomnia","abdominal pain","nausea","irritability","bed wetting"]},
+{id:95,name:"Hookworm",organism:"Ancylostoma duodenale / Necator americanus",type:"helminths",desc:"Larvae penetrate skin. Adults suck blood causing iron-deficiency anaemia and hypoproteinaemia.",symptoms:["blood loss","anemia","fatigue","abdominal pain","diarrhea","ground itch","weight loss","cough","protein deficiency"]},
+{id:96,name:"Tapeworm Infection",organism:"Taenia solium / saginata",type:"helminths",desc:"Taenia solium larvae cause neurocysticercosis (leading cause of epilepsy in endemic areas).",symptoms:["abdominal pain","nausea","weakness","weight loss","proglottids in stool","diarrhea","seizures","headache","visual problems"]},
+{id:97,name:"Filariasis / Elephantiasis",organism:"Wuchereria bancrofti",type:"helminths",desc:"Mosquito-borne filarial infection causing lymphatic obstruction and massive lymphoedema.",symptoms:["lymphoedema","swelling limbs","fever","chills","swollen lymph nodes","thickened skin","genital swelling","hydrocele"]},
+{id:98,name:"Schistosomiasis",organism:"Schistosoma mansoni / haematobium",type:"helminths",desc:"Freshwater cercariae penetrate skin. Chronic infection causes hepatosplenic disease and bladder cancer.",symptoms:["cercarial dermatitis","swimmer's itch","fever","chills","cough","abdominal pain","blood in urine","enlarged liver","enlarged spleen"]},
+{id:99,name:"Strongyloidiasis",organism:"Strongyloides stercoralis",type:"strongyloides",desc:"Can cause hyperinfection syndrome in immunocompromised. Larva currens pathognomonic.",symptoms:["larva currens","abdominal pain","diarrhea","cough","skin rash","vomiting","bloating","weight loss","itching"]},
+{id:100,name:"Onchocerciasis (River Blindness)",organism:"Onchocerca volvulus",type:"helminths",desc:"Blackfly-transmitted. Microfilariae in skin/eyes causing dermatitis and blindness.",symptoms:["skin nodules","severe itching","visual loss","rash","eye inflammation","skin depigmentation","swollen lymph nodes","blindness"]},
+{id:101,name:"Dracunculiasis (Guinea Worm)",organism:"Dracunculus medinensis",type:"helminths",desc:"Waterborne. Adult female worm slowly exits through skin. Near eradication globally.",symptoms:["burning blister","ulcer","worm emerging from skin","fever","nausea","vomiting","leg pain","itching","swelling"]},
+{id:102,name:"Toxocariasis",organism:"Toxocara canis / cati",type:"helminths",desc:"Visceral and ocular larva migrans from dog/cat roundworm. Causes eosinophilia.",symptoms:["fever","cough","liver enlargement","eye inflammation","vision problems","skin rash","eosinophilia","fatigue","abdominal pain"]},
+{id:103,name:"Trichinellosis",organism:"Trichinella spiralis",type:"helminths",desc:"From undercooked pork/wild game. Larvae encyst in striated muscle.",symptoms:["fever","muscle pain","periorbital edema","eosinophilia","diarrhea","nausea","weakness","facial swelling","rash"]},
+{id:104,name:"Echinococcosis (Hydatid Disease)",organism:"Echinococcus granulosus",type:"helminths",desc:"Dog tapeworm larvae form hydatid cysts in liver/lungs. Rupture causes anaphylaxis.",symptoms:["abdominal mass","liver cyst","chest pain","cough","allergic reaction","jaundice","fever","back pain"]},
+{id:105,name:"Loiasis (Eye Worm)",organism:"Loa loa",type:"helminths",desc:"Deer fly-transmitted African eye worm. Adult migrates under conjunctiva and skin.",symptoms:["eye worm","itching","swelling","Calabar swelling","fever","joint pain","eye pain","skin crawling"]},
+{id:106,name:"Cysticercosis",organism:"Taenia solium larvae",type:"helminths",desc:"Larval cysts in brain (neurocysticercosis) cause epilepsy — most common cause worldwide.",symptoms:["seizures","headache","vomiting","visual problems","confusion","focal neurological signs","raised intracranial pressure"]},
+{id:107,name:"Whipworm Infection",organism:"Trichuris trichiura",type:"helminths",desc:"Large-intestine infection. Heavy loads cause Trichuris dysentery syndrome with rectal prolapse.",symptoms:["diarrhea","abdominal pain","rectal prolapse","weight loss","anemia","bloody stool","flatulence","nausea"]},
+];
+
+// ═══════════════════════════════════════════════
+//  AUTH STATE
+// ═══════════════════════════════════════════════
+let currentUser = null; // {name, email, isGuest}
+let userDB = {}; // in-memory user accounts
+
+function switchTab(tab) {
+  document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('signinForm').style.display = tab === 'signin' ? 'block' : 'none';
+  document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+  document.querySelectorAll('.login-tab')[tab === 'signin' ? 0 : 1].classList.add('active');
+  clearAuthMessages();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('loginError');
+  el.textContent = msg; el.classList.add('show');
+  document.getElementById('loginSuccess').classList.remove('show');
+}
+function showAuthSuccess(msg) {
+  const el = document.getElementById('loginSuccess');
+  el.textContent = msg; el.classList.add('show');
+  document.getElementById('loginError').classList.remove('show');
+}
+function clearAuthMessages() {
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginSuccess').classList.remove('show');
+}
+
+function doSignup() {
+  clearAuthMessages();
+  const first = document.getElementById('suFirst').value.trim();
+  const last = document.getElementById('suLast').value.trim();
+  const email = document.getElementById('suEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('suPass').value;
+  if (!first || !last) return showAuthError('Please enter your full name.');
+  if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
+  if (pass.length < 6) return showAuthError('Password must be at least 6 characters.');
+  if (userDB[email]) return showAuthError('An account with this email already exists. Please sign in.');
+  userDB[email] = { name: first + ' ' + last, email, pass };
+  showAuthSuccess('Account created successfully! Signing you in…');
+  setTimeout(() => loginUser({ name: first + ' ' + last, email, isGuest: false }), 1000);
+}
+
+function doLogin() {
+  clearAuthMessages();
+  const email = document.getElementById('siEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('siPass').value;
+  if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
+  if (!pass) return showAuthError('Please enter your password.');
+  const user = userDB[email];
+  if (!user) return showAuthError('No account found with this email. Please create an account.');
+  if (user.pass !== pass) return showAuthError('Incorrect password. Please try again.');
+  loginUser({ name: user.name, email: user.email, isGuest: false });
+}
+
+function guestLogin() {
+  loginUser({ name: 'Guest', email: '', isGuest: true });
+}
+
+function loginUser(user) {
+  currentUser = user;
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('navUserArea').style.display = 'flex';
+  const initials = user.isGuest ? '👤' : user.name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('navAvatar').textContent = initials;
+  document.getElementById('navUsername').textContent = user.isGuest ? 'Guest' : user.name.split(' ')[0];
+  // Pre-fill email fields
+  if (!user.isGuest && user.email) {
+    const eInput = document.getElementById('emailResultInput');
+    if (eInput) eInput.value = user.email;
+  }
+  renderCards();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('navUserArea').style.display = 'none';
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  clearAuthMessages();
+  document.getElementById('siEmail').value = '';
+  document.getElementById('siPass').value = '';
+}
+
+// ═══════════════════════════════════════════════
+//  PAGE NAVIGATION
+// ═══════════════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const nl = document.getElementById('nav-' + name);
+  if (nl) nl.classList.add('active');
+  window.scrollTo(0,0);
+  if (name === 'finder') renderCards();
+  if (name === 'bookmarks') renderBookmarks();
+  if (name === 'quiz') {
+    document.getElementById('quizSetupView').style.display = 'block';
+    document.getElementById('quizActiveView').style.display = 'none';
+    document.getElementById('quizResultView').style.display = 'none';
+    renderLeaderboard();
+  }
+}
+
+function toggleMobile() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════
+//  SEARCH & FINDER
+// ═══════════════════════════════════════════════
+let currentFilter = 'all';
+let currentQuery = '';
+let bookmarks = new Set();
+
+function homeSearch() {
+  const q = document.getElementById('homeSearchInput').value.trim();
+  if (!q) return;
+  currentQuery = q;
+  document.getElementById('finderInput').value = q;
+  showPage('finder');
+}
+function quickSearch(q) {
+  currentQuery = q;
+  document.getElementById('finderInput').value = q;
+  showPage('finder');
+}
+function runSearch() {
+  currentQuery = document.getElementById('finderInput').value.trim();
+  renderCards();
+}
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function scoreDisease(d, query) {
+  if (!query) return 100;
+  const terms = query.toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  let score = 0;
+  for (const term of terms) {
+    for (const sym of d.symptoms) { if (sym.includes(term) || term.includes(sym.split(' ')[0])) score += 2; }
+    if (d.name.toLowerCase().includes(term)) score += 5;
+    if (d.organism.toLowerCase().includes(term)) score += 3;
+    if (d.desc.toLowerCase().includes(term)) score += 1;
+  }
+  return score;
+}
+
+function renderCards() {
+  if (!currentUser) return;
+  const grid = document.getElementById('diseaseGrid');
+  const countEl = document.getElementById('resultsCount');
+  const sort = document.getElementById('sortSelect').value;
+  const query = currentQuery;
+
+  let list = DISEASES.filter(d => currentFilter === 'all' || d.type === currentFilter);
+  list = list.map(d => ({ ...d, score: scoreDisease(d, query) }));
+  if (query) list = list.filter(d => d.score > 0);
+  if (sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sort === 'type') list.sort((a,b) => a.type.localeCompare(b.type));
+  else list.sort((a,b) => b.score - a.score);
+
+  countEl.innerHTML = `Showing <strong>${list.length}</strong> disease${list.length!==1?'s':''} ${query?`matching "<strong>${query}</strong>"`:''}`; 
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="no-results" style="grid-column:1/-1"><div style="font-size:3rem;margin-bottom:1rem">🔍</div><h3>No diseases found</h3><p>Try different symptoms or clear the filter.</p></div>`;
+    return;
+  }
+  const topScore = list[0].score;
+  grid.innerHTML = list.map((d, i) => buildCard(d, i===0 && query && topScore>0)).join('');
+}
+
+const TYPE_ICONS = {bacteria:'🦠',virus:'🔴',fungus:'🍄',protozoa:'🔵',helminths:'🪱',strongyloides:'🪱'};
+
+function buildCard(d, isTop) {
+  const icon = TYPE_ICONS[d.type] || '🔬';
+  const sym3 = d.symptoms.slice(0,4);
+  const saved = bookmarks.has(d.id);
+  const showMatch = currentQuery && d.score > 0;
+  const matchPct = Math.min(100, Math.round((d.score / (d.symptoms.length * 2 + 8)) * 100));
+  return `<div class="disease-card ${isTop?'top-pick':''}">
+    ${isTop?'<div class="top-pick-badge">⭐ Most Likely</div>':''}
+    <div class="card-header">
+      <div class="card-type-icon ${d.type}">${icon}</div>
+      <div><div class="card-name">${d.name}</div><div class="card-organism">${d.organism}</div></div>
+    </div>
+    <div class="type-tag ${d.type}">${icon} ${d.type.charAt(0).toUpperCase()+d.type.slice(1)}</div>
+    <div class="card-desc">${d.desc}</div>
+    <div class="card-symptoms">${sym3.map(s=>`<span class="sym-tag">${s}</span>`).join('')}${d.symptoms.length>4?`<span class="sym-tag">+${d.symptoms.length-4} more</span>`:''}</div>
+    <div class="card-footer">
+      <button class="bookmark-btn ${saved?'saved':''}" onclick="toggleBookmark(${d.id},this)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="${saved?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        ${saved?'Saved':'Save'}
+      </button>
+      ${showMatch?`<span class="match-score">${matchPct}% match</span>`:''}
+    </div>
+  </div>`;
+}
+
+function toggleBookmark(id, btn) {
+  if (bookmarks.has(id)) {
+    bookmarks.delete(id);
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg> Save`;
+    btn.classList.remove('saved');
+  } else {
+    bookmarks.add(id);
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg> Saved`;
+    btn.classList.add('saved');
+  }
+}
+
+function renderBookmarks() {
+  const grid = document.getElementById('bookmarksGrid');
+  const empty = document.getElementById('bookmarksEmpty');
+  if (!bookmarks.size) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = DISEASES.filter(d => bookmarks.has(d.id)).map(d => buildCard(d, false)).join('');
+}
+
+function submitForm() {
+  document.getElementById('successMsg').classList.add('show');
+  setTimeout(() => document.getElementById('successMsg').classList.remove('show'), 5000);
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ ENGINE
+// ═══════════════════════════════════════════════
+let quizQuestions = [], quizIndex = 0, quizScore = 0, quizAnswers = [];
+let leaderboard = [];
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function makeQuestion(disease, pool, qTypePref, difficulty) {
+  const wrongCount = difficulty === 'easy' ? 2 : 3;
+  const sameType = difficulty === 'hard';
+  const types = ['symptom','organism','type','info'];
+  let qType = qTypePref === 'mixed' ? types[Math.floor(Math.random()*types.length)] : qTypePref;
+
+  let question, answer, options, explain;
+
+  if (qType === 'symptom') {
+    const syms = shuffle(disease.symptoms).slice(0,3).join(', ');
+    question = `A patient presents with: <em>${syms}</em>. Which disease is most likely?`;
+    answer = disease.name;
+    let wrong = pool.filter(d => d.name !== disease.name);
+    if (sameType) wrong = wrong.filter(d => d.type === disease.type);
+    if (wrong.length < wrongCount) wrong = pool.filter(d => d.name !== disease.name);
+    options = shuffle([answer, ...shuffle(wrong).slice(0,wrongCount).map(d=>d.name)]);
+    explain = `${disease.name} (caused by <em>${disease.organism}</em>) characteristically presents with ${disease.symptoms.slice(0,3).join(', ')}.`;
+  } else if (qType === 'organism') {
+    question = `Which disease is caused by <em>${disease.organism}</em>?`;
+    answer = disease.name;
+    let wrong = pool.filter(d => d.name !== disease.name);
+    if (sameType) wrong = wrong.filter(d => d.type === disease.type);
+    if (wrong.length < wrongCount) wrong = pool.filter(d => d.name !== disease.name);
+    options = shuffle([answer, ...shuffle(wrong).slice(0,wrongCount).map(d=>d.name)]);
+    explain = `${disease.organism} causes ${disease.name}. ${disease.desc}`;
+  } else if (qType === 'type') {
+    question = `${disease.name} belongs to which category of pathogen?`;
+    const fullType = disease.type.charAt(0).toUpperCase()+disease.type.slice(1);
+    answer = fullType;
+    const allTypes = ['Bacteria','Virus','Fungus','Protozoa','Helminths'];
+    const wrongTypes = shuffle(allTypes.filter(t => t.toLowerCase() !== disease.type)).slice(0,wrongCount);
+    options = shuffle([answer, ...wrongTypes]);
+    explain = `${disease.name} is caused by ${disease.organism}, which is classified as a ${disease.type}.`;
+  } else { // info
+    question = `Which of these best describes <strong>${disease.name}</strong>?`;
+    answer = disease.desc.substring(0,60) + (disease.desc.length > 60 ? '…' : '');
+    let wrong = shuffle(pool.filter(d=>d.name!==disease.name)).slice(0,wrongCount);
+    options = shuffle([answer, ...wrong.map(d => d.desc.substring(0,60)+'…')]);
+    explain = `${disease.name}: ${disease.desc}`;
+  }
+  return { question, answer, options, explain, qType, disease };
+}
+
+function startQuiz() {
+  const category = document.getElementById('quizCategory').value;
+  const count = parseInt(document.getElementById('quizCount').value);
+  const qType = document.getElementById('quizType').value;
+  const diff = document.getElementById('quizDiff').value;
+  let pool = category === 'all' ? DISEASES : DISEASES.filter(d => d.type === category);
+  if (pool.length < 4) pool = DISEASES;
+  const selected = shuffle(pool).slice(0, Math.min(count, pool.length));
+  quizQuestions = selected.map(d => makeQuestion(d, pool, qType, diff));
+  quizIndex = 0; quizScore = 0; quizAnswers = [];
+  document.getElementById('quizSetupView').style.display = 'none';
+  document.getElementById('quizActiveView').style.display = 'block';
+  document.getElementById('quizResultView').style.display = 'none';
+  // Pre-fill email
+  if (currentUser && !currentUser.isGuest) {
+    document.getElementById('emailResultInput').value = currentUser.email || '';
+  }
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[quizIndex];
+  const total = quizQuestions.length;
+  document.getElementById('qCounter').textContent = `Question ${quizIndex+1} of ${total}`;
+  document.getElementById('qCategory').textContent = q.disease.type.charAt(0).toUpperCase()+q.disease.type.slice(1);
+  document.getElementById('quizProgressFill').style.width = ((quizIndex/total)*100) + '%';
+  document.getElementById('liveScore').textContent = quizScore;
+  const badges = {symptom:'🩺 Symptom Match',organism:'🦠 Identify Organism',type:'🏷️ Pathogen Type',info:'📋 Disease Info'};
+  document.getElementById('qTypeBadge').textContent = badges[q.qType] || 'Question';
+  document.getElementById('qText').innerHTML = q.question;
+  document.getElementById('qExplain').classList.remove('show');
+  document.getElementById('qExplain').innerHTML = '';
+  document.getElementById('nextBtn').classList.remove('show');
+  const letters = ['A','B','C','D','E'];
+  document.getElementById('qOptions').innerHTML = q.options.map((opt,i) => `
+    <button class="q-option" onclick="selectAnswer(this,'${opt.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">
+      <span class="option-letter">${letters[i]}</span>
+      ${opt}
+    </button>`).join('');
+}
+
+function selectAnswer(btn, chosen) {
+  const q = quizQuestions[quizIndex];
+  const correct = q.answer;
+  const isCorrect = chosen === correct;
+  document.querySelectorAll('.q-option').forEach(b => {
+    b.disabled = true;
+    if (b.textContent.trim().slice(1).trim().startsWith(correct.substring(0,20))) b.classList.add('correct');
+  });
+  if (!isCorrect) btn.classList.add('wrong');
+  if (isCorrect) { quizScore++; document.getElementById('liveScore').textContent = quizScore; }
+  quizAnswers.push({ question: q.question, chosen, correct, isCorrect, disease: q.disease });
+  const el = document.getElementById('qExplain');
+  el.innerHTML = (isCorrect ? '✅ Correct! ' : '❌ Incorrect. ') + q.explain;
+  el.classList.add('show');
+  const nb = document.getElementById('nextBtn');
+  nb.classList.add('show');
+  nb.textContent = quizIndex+1 < quizQuestions.length ? 'Next →' : 'See Results →';
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex < quizQuestions.length) renderQuestion();
+  else showResults();
+}
+
+function showResults() {
+  document.getElementById('quizActiveView').style.display = 'none';
+  document.getElementById('quizResultView').style.display = 'block';
+  const total = quizQuestions.length;
+  const pct = Math.round((quizScore/total)*100);
+  const grades = [
+    {min:90,grade:'🏆 Outstanding!',msg:'Exceptional! You know your microbiology inside out.'},
+    {min:75,grade:'🥇 Excellent!',msg:'Great work! You have a strong grasp of microbial diseases.'},
+    {min:60,grade:'👍 Good Job!',msg:'Solid performance. A bit more review will make you even stronger.'},
+    {min:40,grade:'📚 Keep Studying',msg:"You're on the right track. Review the Disease Finder to improve."},
+    {min:0, grade:"💪 Don't Give Up",msg:'Everyone starts somewhere. Use MicroDx to study and try again!'},
+  ];
+  const g = grades.find(gr => pct >= gr.min);
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('resultGrade').textContent = g.grade;
+  document.getElementById('resultMsg').textContent = g.msg;
+  document.getElementById('resCorrect').textContent = quizScore;
+  document.getElementById('resWrong').textContent = total - quizScore;
+  document.getElementById('resTotal').textContent = total;
+  document.getElementById('resultRing').style.setProperty('--pct', pct + '%');
+  // pre-fill player name and email
+  if (currentUser && !currentUser.isGuest) {
+    document.getElementById('playerName').value = currentUser.name || '';
+    document.getElementById('emailResultInput').value = currentUser.email || '';
+  }
+  // Review
+  document.getElementById('reviewList').innerHTML = quizAnswers.map((a,i) => `
+    <div class="review-item ${a.isCorrect?'correct':'wrong'}">
+      <div class="review-q">${i+1}. ${a.question.replace(/<[^>]+>/g,'')}</div>
+      <div class="review-ans">${a.isCorrect
+        ? `<span class="correct-ans">✅ ${a.correct}</span>`
+        : `Your answer: <span class="your-ans">${a.chosen}</span> · Correct: <span class="correct-ans">${a.correct}</span>`}
+      </div>
+    </div>`).join('');
+}
+
+// ── Email Results ────────────────────────────
+function sendEmailResult() {
+  const email = document.getElementById('emailResultInput').value.trim();
+  if (!email || !email.includes('@')) {
+    alert('Please enter a valid email address.');
+    return;
+  }
+  // Simulate sending email (in real app, would call backend API)
+  const total = quizQuestions.length;
+  const pct = Math.round((quizScore/total)*100);
+  const wrongAnswers = quizAnswers.filter(a => !a.isCorrect);
+
+  console.log('=== MicroDx Quiz Results Email ===');
+  console.log(`To: ${email}`);
+  console.log(`Score: ${quizScore}/${total} (${pct}%)`);
+  console.log('Wrong answers:');
+  wrongAnswers.forEach(a => console.log(`  Q: ${a.question.replace(/<[^>]+>/g,'')} | Correct: ${a.correct}`));
+
+  document.getElementById('emailSentTo').textContent = email;
+  document.getElementById('emailSentMsg').classList.add('show');
+  const btn = document.querySelector('.email-send-btn');
+  btn.textContent = '✅ Sent!';
+  btn.disabled = true;
+  btn.style.background = 'var(--blue)';
+
+  // Show a realistic email preview toast
+  showEmailToast(email, quizScore, total, pct);
+}
+
+function showEmailToast(email, correct, total, pct) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed;bottom:2rem;right:2rem;z-index:9999;
+    background:white;border:1px solid var(--border);border-radius:16px;
+    padding:1.5rem;max-width:340px;box-shadow:0 16px 48px rgba(0,0,0,.15);
+    animation:fadeUp .4s ease;font-family:var(--font);
+  `;
+  toast.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--green));border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:1rem">📧</div>
+      <div>
+        <div style="font-weight:700;font-size:.9rem">Results Email Sent!</div>
+        <div style="font-size:.75rem;color:var(--text3)">${email}</div>
+      </div>
+      <button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--text3);font-size:1.1rem">×</button>
+    </div>
+    <div style="background:var(--bg2);border-radius:10px;padding:.85rem;font-size:.82rem;color:var(--text2)">
+      <div style="font-weight:700;color:var(--text);margin-bottom:.4rem">📊 Your MicroDx Quiz Results</div>
+      <div>Score: <strong style="color:var(--blue)">${correct}/${total} (${pct}%)</strong></div>
+      <div style="margin-top:.3rem">Wrong: <strong style="color:#e11d48">${total-correct} question${total-correct!==1?'s':''}</strong> to review</div>
+      <div style="margin-top:.4rem;font-size:.75rem;color:var(--text3)">Full answer review included in email.</div>
+    </div>
+    <div style="font-size:.73rem;color:var(--text3);margin-top:.5rem;text-align:center">Sent via microdx@gmail.com</div>
+  `;
+  document.body.appendChild(toast);
+  setTimeout(() => { if (toast.parentElement) toast.remove(); }, 8000);
+}
+
+function saveScore() {
+  if (!currentUser || currentUser.isGuest) {
+    alert('Please sign in to save your score to the leaderboard.');
+    return;
+  }
+  const name = document.getElementById('playerName').value.trim() || currentUser.name || 'Anonymous';
+  const total = quizQuestions.length;
+  const pct = Math.round((quizScore/total)*100);
+  leaderboard.push({ name, score: quizScore, total, pct, date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) });
+  leaderboard.sort((a,b) => b.pct-a.pct || b.score-a.score);
+  leaderboard = leaderboard.slice(0,20);
+  const btn = document.querySelector('.save-score-btn');
+  btn.textContent = '✅ Saved!';
+  btn.disabled = true;
+  btn.style.background = 'var(--blue)';
+}
+
+function renderLeaderboard() {
+  const el = document.getElementById('leaderboardList');
+  if (!leaderboard.length) { el.innerHTML = '<div class="lb-empty">No scores yet — be the first to play! 🎮</div>'; return; }
+  const ranks = ['gold','silver','bronze'];
+  el.innerHTML = leaderboard.map((e,i) => `
+    <div class="lb-row">
+      <div class="lb-rank ${ranks[i]||'other'}">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>
+      <div class="lb-name">${e.name}</div>
+      <div class="lb-meta">${e.date} · ${e.total}Q</div>
+      <div class="lb-score">${e.score}/${e.total}</div>
+      <div class="lb-badge">${e.pct}%</div>
+    </div>`).join('');
+}
+
+// Init — render cards after login
+</script>
+</body>
+</html>
